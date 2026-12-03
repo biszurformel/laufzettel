@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#1e7f4f">
+<title>Laufzettel</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<style>
+:root{
+  --bg:#f3f1ea; --karte:#fff; --tinte:#1d231f; --leise:#6b736d; --linie:#e4e1d8;
+  --gruen:#1e7f4f; --gruen-hell:#e3f1e8; --gruen-tinte:#fff; --erledigt:#a2a8a3;
+  --warn:#b4541c; --schatten:0 1px 2px rgba(0,0,0,.06),0 4px 14px rgba(0,0,0,.05);
+  --kopf:112px;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#0f1311; --karte:#1a1f1c; --tinte:#e8ece9; --leise:#94a199; --linie:#2a312d;
+  --gruen:#4cc38a; --gruen-hell:#1d3126; --gruen-tinte:#06200f; --erledigt:#5e6862;
+  --warn:#f0a070; --schatten:none;
+}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--tinte);font:16px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+input,select{font:inherit;color:inherit}
+
+/* Kopf */
+header{position:sticky;top:0;z-index:20;background:var(--bg);padding:calc(env(safe-area-inset-top) + 10px) 16px 8px}
+.kopfzeile{display:flex;align-items:center;gap:10px}
+h1{font-size:22px;margin:0;letter-spacing:-.01em;flex:1;display:flex;align-items:center;gap:8px}
+h1 .logo{width:28px;height:28px;border-radius:8px;background:var(--gruen);display:grid;place-items:center}
+h1 .logo svg{width:18px;height:18px}
+.rund{width:42px;height:42px;border-radius:50%;display:grid;place-items:center}
+.rund:active{background:var(--linie)}
+.laeden{display:flex;gap:6px;margin-top:10px;overflow-x:auto;scrollbar-width:none}
+.laeden::-webkit-scrollbar{display:none}
+.laden{flex:none;padding:8px 16px;border-radius:999px;background:var(--karte);border:1px solid var(--linie);font-weight:600;font-size:15px}
+.laden.an{background:var(--gruen);border-color:var(--gruen);color:var(--gruen-tinte)}
+.laden.neu{color:var(--leise);font-weight:500}
+
+/* Liste */
+main{padding:4px 12px 240px}
+.abt{margin-top:14px}
+.abt-kopf{position:sticky;top:var(--kopf);z-index:5;display:flex;align-items:center;gap:8px;padding:6px 6px;background:var(--bg);font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--leise)}
+.abt-kopf .nr{width:22px;height:22px;border-radius:50%;background:var(--gruen-hell);color:var(--gruen);display:grid;place-items:center;font-size:12px;letter-spacing:0}
+.abt-kopf .ico{font-size:16px;letter-spacing:0}
+.abt-kopf .zahl{margin-left:auto;font-weight:600;letter-spacing:0;text-transform:none}
+ul{list-style:none;margin:0;padding:0;background:var(--karte);border-radius:14px;box-shadow:var(--schatten);overflow:hidden}
+li.zeile{display:flex;align-items:center;gap:12px;min-height:56px;padding:8px 8px 8px 14px;border-top:1px solid var(--linie);user-select:none;-webkit-user-select:none;touch-action:pan-y;transition:opacity .25s,transform .25s}
+li.zeile:first-child{border-top:0}
+li.zeile:active{background:var(--gruen-hell)}
+.haken{flex:none;width:24px;height:24px;border-radius:50%;border:2px solid var(--linie);display:grid;place-items:center;transition:.2s}
+.haken svg{width:14px;height:14px;opacity:0;transition:.2s}
+.txt{flex:1;min-width:0}
+.name{font-size:17px;font-weight:600;position:relative;display:inline;word-break:break-word}
+.name::after{content:"";position:absolute;left:-2px;right:-2px;top:52%;height:2px;background:currentColor;transform:scaleX(0);transform-origin:left;transition:transform .28s ease}
+.info{display:block;font-size:13px;color:var(--leise);margin-top:1px}
+.menge{display:inline-block;margin-right:6px;padding:0 7px;border-radius:6px;background:var(--gruen-hell);color:var(--gruen);font-weight:700;font-size:13px}
+.preis{flex:none;min-width:64px;padding:8px 8px;border-radius:10px;text-align:right;font-size:14px;color:var(--leise);font-variant-numeric:tabular-nums}
+.preis.eigen{color:var(--tinte);font-weight:600}
+.preis.ohne{opacity:.6}
+.preis:active{background:var(--linie)}
+li.abgehakt .haken{background:var(--gruen);border-color:var(--gruen)}
+li.abgehakt .haken svg{opacity:1}
+li.abgehakt .name::after{transform:scaleX(1)}
+li.abgehakt{color:var(--erledigt)}
+li.raus{opacity:0;transform:translateX(30px)}
+li.neu{animation:neu 1.2s ease}
+@keyframes neu{0%{background:var(--gruen-hell)}100%{background:transparent}}
+
+.wagen .abt-kopf{color:var(--erledigt)}
+.wagen ul{background:transparent;box-shadow:none;border:1px dashed var(--linie)}
+.wagen li.zeile{min-height:46px}
+.wagen .name{font-weight:500;font-size:16px}
+.wagen .leeren{margin-left:auto;color:var(--gruen);font-weight:700;text-transform:none;letter-spacing:0;font-size:14px;padding:4px 8px}
+
+.leer{margin:60px 24px;text-align:center;color:var(--leise)}
+.leer .gross{font-size:44px}
+.leer b{display:block;color:var(--tinte);font-size:18px;margin:8px 0 4px}
+
+/* Fuß: Summe + Vorschläge + Eingabe */
+footer{position:fixed;left:0;right:0;bottom:0;z-index:30;background:linear-gradient(to bottom,transparent,var(--bg) 18px);padding:18px 12px calc(env(safe-area-inset-bottom) + 10px)}
+.summe{display:flex;align-items:baseline;gap:10px;padding:0 6px 8px;font-size:14px;color:var(--leise)}
+.summe b{font-size:20px;color:var(--tinte);font-variant-numeric:tabular-nums}
+.summe .rechts{margin-left:auto;text-align:right}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 10px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chips:empty{display:none}
+.chip{flex:none;display:flex;align-items:center;gap:6px;padding:8px 13px;border-radius:999px;background:var(--karte);border:1px solid var(--linie);font-size:15px;white-space:nowrap;box-shadow:var(--schatten)}
+.chip:active{background:var(--gruen-hell)}
+.chip .plus{color:var(--gruen);font-weight:800}
+.chip.titel{background:none;border:0;box-shadow:none;color:var(--leise);font-size:13px;padding:8px 2px}
+.zuordnung{font-size:13px;color:var(--leise);padding:0 8px 6px;min-height:0}
+.zuordnung:empty{display:none}
+.eingabe{display:flex;gap:8px}
+.eingabe input{flex:1;min-width:0;height:54px;border-radius:16px;border:1.5px solid var(--linie);background:var(--karte);padding:0 16px;font-size:17px;outline:none;box-shadow:var(--schatten)}
+.eingabe input:focus{border-color:var(--gruen)}
+.eingabe .add{flex:none;width:54px;height:54px;border-radius:16px;background:var(--gruen);color:var(--gruen-tinte);display:grid;place-items:center;box-shadow:var(--schatten)}
+.eingabe .add svg{width:26px;height:26px}
+.eingabe .add:active{transform:scale(.95)}
+
+/* Blätter (Bottom-Sheets) */
+.schleier{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.35);opacity:0;pointer-events:none;transition:opacity .2s}
+.schleier.auf{opacity:1;pointer-events:auto}
+.blatt{position:fixed;left:0;right:0;bottom:0;z-index:60;max-height:88vh;overflow:auto;background:var(--karte);border-radius:22px 22px 0 0;padding:10px 18px calc(env(safe-area-inset-bottom) + 18px);transform:translateY(105%);transition:transform .25s ease;max-width:640px;margin:0 auto}
+.blatt.auf{transform:none}
+.blatt .griffleiste{width:40px;height:5px;border-radius:3px;background:var(--linie);margin:0 auto 12px}
+.blatt h2{font-size:20px;margin:0 0 4px}
+.blatt .unter{color:var(--leise);font-size:14px;margin:0 0 14px}
+.feld{display:block;margin:14px 0}
+.feld>span{display:block;font-size:13px;font-weight:700;color:var(--leise);margin-bottom:6px;text-transform:uppercase;letter-spacing:.04em}
+.feld input,.feld select{width:100%;height:50px;border-radius:12px;border:1.5px solid var(--linie);background:var(--bg);padding:0 14px;font-size:17px;outline:none}
+.feld input:focus,.feld select:focus{border-color:var(--gruen)}
+.reihe{display:flex;gap:10px;align-items:center}
+.stepper{display:flex;align-items:center;border:1.5px solid var(--linie);border-radius:12px;background:var(--bg);height:50px}
+.stepper button{width:48px;height:100%;font-size:22px;font-weight:700;color:var(--gruen)}
+.stepper output{min-width:34px;text-align:center;font-weight:700;font-size:17px}
+.hinweis{font-size:13px;color:var(--leise);margin-top:6px}
+.knoepfe{display:flex;gap:10px;margin-top:20px}
+.knopf{flex:1;height:50px;border-radius:14px;font-weight:700;font-size:16px;background:var(--bg);border:1.5px solid var(--linie)}
+.knopf.haupt{background:var(--gruen);border-color:var(--gruen);color:var(--gruen-tinte)}
+.knopf.rot{color:var(--warn)}
+.menue button.punkt{display:flex;align-items:center;gap:14px;width:100%;padding:14px 4px;border-top:1px solid var(--linie);font-size:16px;text-align:left}
+.menue button.punkt:first-of-type{border-top:0}
+.menue .ico{width:28px;text-align:center;font-size:20px}
+.vergleich{width:100%;border-collapse:collapse;margin:6px 0 10px;font-size:15px}
+.vergleich td{padding:8px 4px;border-top:1px solid var(--linie)}
+.vergleich td:last-child{text-align:right;font-variant-numeric:tabular-nums;font-weight:700}
+.vergleich .klein{font-size:12px;color:var(--leise);font-weight:400;display:block}
+.vergleich tr.best td:last-child{color:var(--gruen)}
+
+/* Laufweg */
+#wegliste{background:var(--bg);box-shadow:none;border-radius:14px;overflow:visible}
+#wegliste li{display:flex;align-items:center;gap:10px;height:52px;padding:0 6px 0 12px;background:var(--karte);border:1px solid var(--linie);border-radius:12px;margin-bottom:6px;position:relative;transition:transform .15s}
+#wegliste li.zieht{transition:none;z-index:3;box-shadow:0 8px 24px rgba(0,0,0,.18)}
+#wegliste .nr{width:24px;color:var(--leise);font-weight:700;font-size:14px;text-align:right}
+#wegliste .ico{font-size:19px}
+#wegliste .n{flex:1;font-weight:600}
+#wegliste .griff{width:46px;height:46px;display:grid;place-items:center;touch-action:none;color:var(--leise);cursor:grab}
+
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 150px);z-index:80;transform:translate(-50%,20px);opacity:0;pointer-events:none;transition:.2s;background:#222a25;color:#fff;border-radius:12px;padding:10px 10px 10px 16px;display:flex;gap:14px;align-items:center;font-size:15px;max-width:calc(100% - 32px);box-shadow:0 6px 20px rgba(0,0,0,.25)}
+.toast.auf{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+.toast button{color:#7fe0ad;font-weight:800;padding:6px 8px}
+</style>
+</head>
+<body>
+
+<header id="kopf">
+  <div class="kopfzeile">
+    <h1><span class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h9M4 12h7M4 17h5"/><path d="m14 15 2.5 2.5L21 12"/></svg></span>Laufzettel</h1>
+    <button class="rund" id="btnMenue" aria-label="Menü"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></button>
+  </div>
+  <nav class="laeden" id="laeden"></nav>
+</header>
+
+<main id="liste"></main>
+
+<footer>
+  <div class="summe" id="summe"></div>
+  <div class="chips" id="chips"></div>
+  <div class="zuordnung" id="zuordnung"></div>
+  <form class="eingabe" id="form" autocomplete="off">
+    <input id="eingabe" type="text" placeholder="Was brauchst du?" enterkeyhint="done" autocapitalize="sentences" spellcheck="false">
+    <button class="add" type="submit" aria-label="Hinzufügen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+  </form>
+</footer>
+
+<div class="schleier" id="schleier"></div>
+
+<!-- Eintrag bearbeiten -->
+<section class="blatt" id="blattEintrag" aria-modal="true">
+  <div class="griffleiste"></div>
+  <h2 id="eTitel">Eintrag</h2>
+  <p class="unter" id="eUnter"></p>
+  <label class="feld"><span>Name</span><input id="eName" type="text"></label>
+  <div class="feld"><span>Anzahl</span>
+    <div class="reihe">
+      <div class="stepper"><button type="button" id="eMinus">−</button><output id="eAnz">1</output><button type="button" id="ePlus">+</button></div>
+      <input id="eMenge" type="text" placeholder="oder z. B. 500 g" style="flex:1;height:50px;border-radius:12px;border:1.5px solid var(--linie);background:var(--bg);padding:0 14px;font-size:17px;outline:none">
+    </div>
+  </div>
+  <label class="feld"><span>Abteilung</span><select id="eAbt"></select></label>
+  <label class="feld"><span id="ePreisLabel">Preis</span><input id="ePreis" type="text" inputmode="decimal" placeholder="z. B. 1,29"></label>
+  <div class="hinweis" id="ePreisHinweis"></div>
+  <div class="knoepfe">
+    <button class="knopf rot" id="eLoeschen">Löschen</button>
+    <button class="knopf haupt" id="eSpeichern">Speichern</button>
+  </div>
+</section>
+
+<!-- Menü -->
+<section class="blatt menue" id="blattMenue">
+  <div class="griffleiste"></div>
+  <h2>Preisvergleich</h2>
+  <p class="unter">Was die offene Liste in jedem Laden ungefähr kostet.</p>
+  <table class="vergleich" id="vergleich"></table>
+  <button class="punkt" data-akt="laufweg"><span class="ico">🧭</span>Laufweg dieses Ladens anpassen</button>
+  <button class="punkt" data-akt="teilen"><span class="ico">📤</span>Liste teilen</button>
+  <button class="punkt" data-akt="wagenleeren"><span class="ico">🧺</span>Abgehakte entfernen</button>
+  <button class="punkt" data-akt="alles"><span class="ico">🗑️</span>Ganze Liste leeren</button>
+  <button class="punkt" data-akt="laden"><span class="ico">🏪</span>Weiteren Laden anlegen</button>
+  <button class="punkt" data-akt="sichern"><span class="ico">💾</span>Daten sichern (Datei)</button>
+  <button class="punkt" data-akt="laden-datei"><span class="ico">📂</span>Sicherung einspielen</button>
+  <input type="file" id="dateiEin" accept="application/json,.json" hidden>
+  <p class="hinweis" style="margin-top:14px">Richtpreise (grau, mit ≈) sind grobe Durchschnittswerte. Tippe auf einen Preis und trage ein, was es im Laden wirklich kostet – die App merkt sich das je Laden (schwarz) und rechnet ab dann damit.</p>
+</section>
+
+<!-- Laufweg -->
+<section class="blatt" id="blattWeg">
+  <div class="griffleiste"></div>
+  <h2 id="wegTitel">Laufweg</h2>
+  <p class="unter">Ziehe die Abteilungen am Griff ≡ in die Reihenfolge, in der du durch deine Filiale gehst. Die Liste sortiert sich danach.</p>
+  <ul id="wegliste"></ul>
+  <div class="knoepfe">
+    <button class="knopf" id="wegReset">Standard</button>
+    <button class="knopf rot" id="wegLadenWeg">Laden löschen</button>
+    <button class="knopf haupt" id="wegFertig">Fertig</button>
+  </div>
+</section>
+
+<div class="toast" id="toast"><span id="toastText"></span><button id="toastKnopf">Rückgängig</button></div>
+
+<script src="katalog.js"></script>
+<script>
+'use strict';
+/* ================= Zustand ================= */
+const SPEICHER = 'laufzettel-v1';
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const euro = p => p.toLocaleString('de-DE', {minimumFractionDigits: 2, maximumFractionDigits: 2}) + ' €';
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const ALLE_ABT = Object.keys(ABT);
+
+function neuerZustand() {
+  return {
+    laeden: [
+      {id: 'lidl', name: 'Lidl', vorlage: 'lidl', order: [...LAUFWEG.lidl]},
+      {id: 'kaufland', name: 'Kaufland', vorlage: 'kaufland', order: [...LAUFWEG.kaufland]},
+    ],
+    ladenId: 'lidl',
+    items: [],          // {id,name,key,kat,anz,menge,done,t,tDone}
+    preise: {},         // ladenId → key → {p, t}
+    katEigen: {},       // key → kat (eigene Zuordnung, wird gemerkt)
+    verlauf: {},        // key → {name, kat, n, t}
+  };
+}
+function laden() {
+  try { const s = JSON.parse(localStorage.getItem(SPEICHER)); if (s && s.laeden) return pruefe(s); } catch (e) {}
+  return neuerZustand();
+}
+function pruefe(s) {
+  const n = neuerZustand();
+  for (const k of Object.keys(n)) if (s[k] === undefined) s[k] = n[k];
+  for (const l of s.laeden) {               // neue Abteilungen ergänzen
+    l.order = l.order.filter(a => ABT[a]);
+    for (const a of ALLE_ABT) if (!l.order.includes(a)) l.order.splice(Math.max(0, l.order.length - 1), 0, a);
+  }
+  if (!s.laeden.find(l => l.id === s.ladenId)) s.ladenId = s.laeden[0].id;
+  return s;
+}
+let S = laden();
+const speichern = () => localStorage.setItem(SPEICHER, JSON.stringify(S));
+const laden_ = () => S.laeden.find(l => l.id === S.ladenId);
+
+/* ================= Logik ================= */
+const EINHEIT_ANZ = /^(x|×|stk\.?|stück|stueck)$/i;
+function zerlege(text) {
+  let t = text.trim().replace(/\s+/g, ' ');
+  let anz = null, menge = '';
+  let m = t.match(/^(\d+(?:[.,]\d+)?)\s*(x|×|stk\.?|stück|g|gr|kg|l|ml|liter|pck\.?|packungen?|pakete?|dosen?|fl\.?|flaschen?|becher|gläser|glas|bund|beutel|btl\.?|kisten?|kästen|kasten|rollen?|netze?|schalen?)?\.?\s+(.+)$/i);
+  if (m) {
+    const zahl = parseFloat(m[1].replace(',', '.'));
+    if (!m[2] || EINHEIT_ANZ.test(m[2])) anz = zahl; else menge = m[1] + ' ' + m[2];
+    t = m[3];
+  } else if ((m = t.match(/^(.+?)\s+(?:x\s*)?(\d+)\s*(?:x|×|stk\.?|stück)?$/i))) {
+    anz = parseInt(m[2]); t = m[1];
+  }
+  t = t.charAt(0).toUpperCase() + t.slice(1);
+  return {name: t, anz, menge};
+}
+function zuordnen(name) {
+  const e = finde(name);
+  const key = e ? e.key : norm(name);
+  const kat = S.katEigen[key] || (e ? e.kat : 'sonstiges');
+  return {e, key, kat};
+}
+const katEintrag = key => KATALOG.find(e => e.key === key) || null;
+
+function preisVon(item, ladenId = S.ladenId) {
+  const eigen = S.preise[ladenId] && S.preise[ladenId][item.key];
+  const e = katEintrag(item.key);
+  if (eigen) return {p: eigen.p * (item.anz || 1), eigen: true};
+  if (!e || e.p == null) return null;
+  if (item.anz) return {p: (e.stk != null ? e.stk : e.p) * item.anz, eigen: false};
+  return {p: e.p, eigen: false};
+}
+
+function hinzufuegen(text) {
+  const z = zerlege(text);
+  if (!z.name) return;
+  const {key, kat} = zuordnen(z.name);
+  const da = S.items.find(i => !i.done && i.key === key);
+  let item;
+  if (da) {
+    da.anz = (da.anz || 1) + (z.anz || 1);
+    if (z.menge) da.menge = z.menge;
+    item = da;
+    toast(`${da.name} steht schon drauf – jetzt ${da.anz}×`);
+  } else {
+    item = {id: uid(), name: z.name, key, kat, anz: z.anz, menge: z.menge, done: false, t: Date.now()};
+    S.items.push(item);
+  }
+  const v = S.verlauf[key] || {n: 0};
+  S.verlauf[key] = {name: v.name && v.n > 2 ? v.name : z.name, kat, n: v.n + 1, t: Date.now()};
+  speichern();
+  render(item.id);
+}
+
+function umschalten(id) {
+  const it = S.items.find(i => i.id === id);
+  if (!it) return;
+  const li = document.querySelector(`li[data-id="${id}"]`);
+  if (!it.done) {
+    it.done = true; it.tDone = Date.now();
+    speichern();
+    if (li) {
+      li.classList.add('abgehakt');
+      setTimeout(() => { li.classList.add('raus'); setTimeout(render, 220); }, 330);
+    } else render();
+    toast(`${it.name} im Wagen`, () => { it.done = false; speichern(); render(); });
+  } else {
+    it.done = false; speichern(); render(id);
+  }
+}
+
+/* ================= Anzeige ================= */
+const HAKEN = '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>';
+
+function zeileHTML(it, imWagen) {
+  const pr = preisVon(it);
+  const e = katEintrag(it.key);
+  const mengeTxt = it.anz && it.anz !== 1 ? `${String(it.anz).replace('.', ',')}×` : (it.menge || '');
+  let info = '';
+  if (mengeTxt) info += `<span class="menge">${esc(mengeTxt)}</span>`;
+  if (!imWagen && e && !norm(it.name).includes(e.key) && !formen(norm(it.name)).some(f => e.such.includes(f))) info += `Richtwert wie „${esc(e.name)}“`;
+  const preis = pr
+    ? `<button class="preis ${pr.eigen ? 'eigen' : ''}" data-preis="${it.id}">${pr.eigen ? '' : '≈ '}${euro(pr.p)}</button>`
+    : `<button class="preis ohne" data-preis="${it.id}">– €</button>`;
+  return `<li class="zeile ${imWagen ? 'abgehakt' : ''}" data-id="${it.id}">
+    <span class="haken">${HAKEN}</span>
+    <span class="txt"><span class="name">${esc(it.name)}</span>${info ? `<span class="info">${info}</span>` : ''}</span>
+    ${preis}</li>`;
+}
+
+function render(markiereId) {
+  const l = laden_();
+  // Läden
+  $('#laeden').innerHTML = S.laeden.map(x =>
+    `<button class="laden ${x.id === S.ladenId ? 'an' : ''}" data-laden="${x.id}">${esc(x.name)}</button>`).join('')
+    + `<button class="laden neu" data-akt="laden">+ Laden</button>`;
+
+  const offen = S.items.filter(i => !i.done);
+  const fertig = S.items.filter(i => i.done).sort((a, b) => b.tDone - a.tDone);
+  let html = '';
+  if (!S.items.length) {
+    html = `<div class="leer"><div class="gross">🛒</div><b>Die Liste ist leer</b>Tippe unten ein, was du brauchst – die App sortiert alles in der Reihenfolge, in der du durch den ${esc(l.name)} läufst.</div>`;
+  } else {
+    let schritt = 0;
+    for (const a of l.order) {
+      const gruppe = offen.filter(i => i.kat === a).sort((x, y) => x.t - y.t);
+      if (!gruppe.length) continue;
+      schritt++;
+      html += `<section class="abt"><div class="abt-kopf"><span class="nr">${schritt}</span><span class="ico">${ABT[a].ico}</span>${esc(ABT[a].name)}<span class="zahl">${gruppe.length}</span></div>
+        <ul>${gruppe.map(i => zeileHTML(i, false)).join('')}</ul></section>`;
+    }
+    if (!offen.length) html += `<div class="leer" style="margin:30px 24px"><div class="gross">🎉</div><b>Alles im Wagen!</b></div>`;
+    if (fertig.length) {
+      html += `<section class="abt wagen"><div class="abt-kopf"><span class="ico">🧺</span>Im Wagen (${fertig.length})<button class="leeren" data-akt="wagenleeren">Entfernen</button></div>
+        <ul>${fertig.map(i => zeileHTML(i, true)).join('')}</ul></section>`;
+    }
+  }
+  $('#liste').innerHTML = html;
+
+  // Summe
+  let summe = 0, ohne = 0, schaetz = 0;
+  for (const i of offen) { const p = preisVon(i); if (p) { summe += p.p; if (!p.eigen) schaetz++; } else ohne++; }
+  let wagen = 0; for (const i of fertig) { const p = preisVon(i); if (p) wagen += p.p; }
+  $('#summe').innerHTML = offen.length || fertig.length
+    ? `<span>${offen.length} offen</span><b>${schaetz ? '≈ ' : ''}${euro(summe)}</b>
+       <span class="rechts">${ohne ? `${ohne} ohne Preis` : ''}${ohne && fertig.length ? '<br>' : ''}${fertig.length ? `Wagen ${euro(wagen)}` : ''}</span>`
+    : '';
+
+  if (markiereId) {
+    const li = document.querySelector(`li[data-id="${markiereId}"]`);
+    if (li) { li.classList.add('neu'); li.scrollIntoView({block: 'nearest', behavior: 'smooth'}); }
+  }
+  chipsZeigen();
+}
+
+/* ================= Vorschläge ================= */
+const STANDARD_VORSCHLAG = ['Milch', 'Brot', 'Eier', 'Butter', 'Bananen', 'Gurke', 'Tomaten', 'Käse', 'Joghurt', 'Nudeln', 'Äpfel', 'Kaffee', 'Toilettenpapier', 'Wasser'];
+function chipsZeigen() {
+  const ein = $('#eingabe');
+  const text = ein.value.trim();
+  const aufListe = new Set(S.items.filter(i => !i.done).map(i => i.key));
+  let liste = [];
+  if (!text) {
+    if (document.activeElement !== ein && S.items.length) { $('#chips').innerHTML = ''; $('#zuordnung').textContent = ''; return; }
+    const oft = Object.entries(S.verlauf).sort((a, b) => b[1].n - a[1].n || b[1].t - a[1].t).map(([k, v]) => ({name: v.name, key: k, kat: v.kat}));
+    const std = STANDARD_VORSCHLAG.map(n => { const z = zuordnen(n); return {name: n, key: z.key, kat: z.kat}; });
+    const gesehen = new Set();
+    for (const v of [...oft, ...std]) if (!aufListe.has(v.key) && !gesehen.has(v.key)) { gesehen.add(v.key); liste.push(v); }
+    liste = liste.slice(0, 14);
+    $('#chips').innerHTML = (liste.length ? `<span class="chip titel">${Object.keys(S.verlauf).length ? 'Oft gekauft' : 'Vorschläge'}</span>` : '')
+      + liste.map(v => `<button class="chip" data-chip="${esc(v.name)}"><span>${ABT[v.kat].ico}</span>${esc(v.name)}</button>`).join('');
+    $('#zuordnung').textContent = '';
+    return;
+  }
+  // Tippen: eigener Verlauf zuerst, dann Katalog
+  const z = zerlege(text);
+  const n = norm(z.name);
+  const ausVerlauf = Object.entries(S.verlauf).filter(([k, v]) => norm(v.name).startsWith(n) || k.startsWith(n))
+    .sort((a, b) => b[1].n - a[1].n).map(([k, v]) => ({name: v.name, key: k, kat: v.kat}));
+  const ausKat = vorschlaege(z.name, 14).map(e => ({name: e.name, key: e.key, kat: S.katEigen[e.key] || e.kat}));
+  const gesehen = new Set();
+  for (const v of [...ausVerlauf, ...ausKat]) if (!gesehen.has(v.key)) { gesehen.add(v.key); liste.push(v); }
+  const vorsatz = (z.anz ? z.anz + ' ' : z.menge ? z.menge + ' ' : '');
+  $('#chips').innerHTML = liste.slice(0, 12).map(v =>
+    `<button class="chip" data-chip="${esc(vorsatz + v.name)}"><span>${ABT[v.kat].ico}</span>${esc(v.name)}${aufListe.has(v.key) ? ' <span class="plus">+1</span>' : ''}</button>`).join('');
+  const zu = zuordnen(z.name);
+  $('#zuordnung').innerHTML = `„${esc(z.name)}“ kommt zu ${ABT[zu.kat].ico} <b>${esc(ABT[zu.kat].name)}</b>${zu.kat === 'sonstiges' ? ' – nach dem Hinzufügen antippen und Abteilung wählen' : ''}`;
+}
+
+/* ================= Eingabe ================= */
+const ein = $('#eingabe');
+$('#form').addEventListener('submit', e => { e.preventDefault(); if (ein.value.trim()) { hinzufuegen(ein.value); ein.value = ''; chipsZeigen(); } ein.focus(); });
+ein.addEventListener('input', chipsZeigen);
+ein.addEventListener('focus', chipsZeigen);
+ein.addEventListener('blur', () => setTimeout(chipsZeigen, 150));
+$('#chips').addEventListener('pointerdown', e => { if (e.target.closest('.chip')) e.preventDefault(); });
+$('#chips').addEventListener('click', e => {
+  const c = e.target.closest('[data-chip]'); if (!c) return;
+  hinzufuegen(c.dataset.chip); ein.value = ''; chipsZeigen();
+});
+document.querySelector('.eingabe .add').addEventListener('pointerdown', e => e.preventDefault());
+
+/* Liste: Antippen = abhaken, Preis antippen oder lange drücken = bearbeiten */
+let druck = null, langGedrueckt = false;
+const liste = $('#liste');
+liste.addEventListener('pointerdown', e => {
+  const li = e.target.closest('li.zeile'); if (!li || e.target.closest('.preis')) return;
+  langGedrueckt = false;
+  druck = {x: e.clientX, y: e.clientY, t: setTimeout(() => { langGedrueckt = true; navigator.vibrate && navigator.vibrate(15); oeffneEintrag(li.dataset.id); }, 480)};
+});
+liste.addEventListener('pointermove', e => { if (druck && Math.hypot(e.clientX - druck.x, e.clientY - druck.y) > 10) { clearTimeout(druck.t); druck = null; } });
+['pointerup', 'pointercancel', 'pointerleave'].forEach(t => liste.addEventListener(t, () => { if (druck) clearTimeout(druck.t); druck = null; }));
+liste.addEventListener('contextmenu', e => e.preventDefault());
+liste.addEventListener('click', e => {
+  const p = e.target.closest('[data-preis]'); if (p) { oeffneEintrag(p.dataset.preis, true); return; }
+  const a = e.target.closest('[data-akt]'); if (a) { aktion(a.dataset.akt); return; }
+  const li = e.target.closest('li.zeile'); if (!li) return;
+  if (langGedrueckt) { langGedrueckt = false; return; }
+  umschalten(li.dataset.id);
+});
+$('#laeden').addEventListener('click', e => {
+  const b = e.target.closest('[data-laden]');
+  if (b) { S.ladenId = b.dataset.laden; speichern(); render(); window.scrollTo({top: 0}); return; }
+  const a = e.target.closest('[data-akt]'); if (a) aktion(a.dataset.akt);
+});
+
+/* ================= Blätter ================= */
+let offenesBlatt = null;
+function blattAuf(id) { blattZu(); offenesBlatt = $(id); offenesBlatt.classList.add('auf'); $('#schleier').classList.add('auf'); }
+function blattZu() { if (offenesBlatt) offenesBlatt.classList.remove('auf'); offenesBlatt = null; $('#schleier').classList.remove('auf'); }
+$('#schleier').addEventListener('click', () => { if (offenesBlatt && offenesBlatt.id === 'blattWeg') render(); blattZu(); });
+
+/* Eintrag bearbeiten */
+let bearbeite = null, eAnz = 1;
+function oeffneEintrag(id, preisFokus) {
+  const it = S.items.find(i => i.id === id); if (!it) return;
+  bearbeite = it;
+  const l = laden_();
+  const e = katEintrag(it.key);
+  $('#eTitel').textContent = it.name;
+  $('#eUnter').textContent = it.done ? 'Liegt im Wagen' : `Abteilung ${l.order.indexOf(it.kat) + 1} im Laufweg ${l.name}`;
+  $('#eName').value = it.name;
+  eAnz = it.anz || 1; $('#eAnz').textContent = String(eAnz).replace('.', ',');
+  $('#eMenge').value = it.menge || '';
+  $('#eAbt').innerHTML = l.order.map(a => `<option value="${a}" ${a === it.kat ? 'selected' : ''}>${ABT[a].ico} ${ABT[a].name}</option>`).join('');
+  const eigen = S.preise[S.ladenId] && S.preise[S.ladenId][it.key];
+  $('#ePreisLabel').textContent = `Preis bei ${l.name}` + (e && e.pack ? ` (je ${e.stk != null && it.anz ? 'Stück' : e.pack})` : ' (je Stück/Packung)');
+  $('#ePreis').value = eigen ? String(eigen.p.toFixed(2)).replace('.', ',') : '';
+  $('#ePreis').placeholder = e && e.p != null ? 'Richtwert ' + euro(it.anz && e.stk != null ? e.stk : e.p).replace(' €', '') : 'z. B. 1,29';
+  let h = e && e.p != null ? `Richtwert ≈ ${euro(e.p)} für ${e.pack}${e.stk != null && e.stk !== e.p ? ` (≈ ${euro(e.stk)} je Stück)` : ''}. ` : 'Für diese Ware gibt es keinen Richtwert. ';
+  h += eigen ? `Dein Preis ist seit ${new Date(eigen.t).toLocaleDateString('de-DE')} gespeichert.` : `Trägst du einen Preis ein, merkt sich die App ihn für ${l.name}.`;
+  $('#ePreisHinweis').textContent = h;
+  blattAuf('#blattEintrag');
+  if (preisFokus) setTimeout(() => $('#ePreis').focus(), 260);
+}
+$('#eMinus').addEventListener('click', () => { eAnz = Math.max(1, eAnz - 1); $('#eAnz').textContent = eAnz; });
+$('#ePlus').addEventListener('click', () => { eAnz = Math.floor(eAnz) + 1; $('#eAnz').textContent = eAnz; });
+$('#eSpeichern').addEventListener('click', () => {
+  const it = bearbeite; if (!it) return;
+  const name = $('#eName').value.trim() || it.name;
+  if (name !== it.name) {
+    it.name = name;
+    const z = zuordnen(name);
+    if (z.key !== it.key) { it.key = z.key; }
+  }
+  const neueKat = $('#eAbt').value;
+  const auto = zuordnen(it.name);
+  if (neueKat !== it.kat || S.katEigen[it.key]) {
+    if (neueKat === (auto.e ? auto.e.kat : 'sonstiges')) delete S.katEigen[it.key]; else S.katEigen[it.key] = neueKat;
+  }
+  it.kat = neueKat;
+  // gleiche Ware überall auf der Liste mitziehen
+  for (const x of S.items) if (x.key === it.key) x.kat = neueKat;
+  if (S.verlauf[it.key]) S.verlauf[it.key].kat = neueKat;
+  it.menge = $('#eMenge').value.trim();
+  it.anz = eAnz > 1 ? eAnz : (it.anz && it.anz === 1 ? 1 : null);
+  const roh = $('#ePreis').value.trim().replace('€', '').replace(',', '.');
+  S.preise[S.ladenId] = S.preise[S.ladenId] || {};
+  if (roh === '') delete S.preise[S.ladenId][it.key];
+  else if (!isNaN(parseFloat(roh))) S.preise[S.ladenId][it.key] = {p: Math.round(parseFloat(roh) * 100) / 100, t: Date.now()};
+  speichern(); blattZu(); render(it.id);
+});
+$('#eLoeschen').addEventListener('click', () => {
+  const it = bearbeite; if (!it) return;
+  const pos = S.items.indexOf(it);
+  S.items.splice(pos, 1); speichern(); blattZu(); render();
+  toast(`${it.name} gelöscht`, () => { S.items.splice(pos, 0, it); speichern(); render(it.id); });
+});
+
+/* Menü */
+$('#btnMenue').addEventListener('click', () => {
+  const offen = S.items.filter(i => !i.done);
+  const zeilen = S.laeden.map(l => {
+    let s = 0, eigen = 0, ohne = 0;
+    for (const i of offen) { const p = preisVon(i, l.id); if (p) { s += p.p; if (p.eigen) eigen++; } else ohne++; }
+    return {l, s, eigen, ohne};
+  });
+  const min = Math.min(...zeilen.map(z => z.s));
+  $('#vergleich').innerHTML = offen.length ? zeilen.map(z =>
+    `<tr class="${z.s === min && zeilen.length > 1 && z.eigen ? 'best' : ''}"><td>${esc(z.l.name)}<span class="klein">${z.eigen} von ${offen.length} Preisen selbst erfasst${z.ohne ? ` · ${z.ohne} ohne Preis` : ''}</span></td><td>${z.eigen === offen.length ? '' : '≈ '}${euro(z.s)}</td></tr>`).join('')
+    : '<tr><td>Noch nichts auf der Liste.</td><td></td></tr>';
+  blattAuf('#blattMenue');
+});
+$('#blattMenue').addEventListener('click', e => { const b = e.target.closest('[data-akt]'); if (b) aktion(b.dataset.akt); });
+
+function aktion(a) {
+  if (a === 'laufweg') { wegOeffnen(); return; }
+  if (a === 'teilen') { teilen(); return; }
+  if (a === 'wagenleeren') {
+    const weg = S.items.filter(i => i.done); if (!weg.length) { blattZu(); toast('Nichts abgehakt'); return; }
+    S.items = S.items.filter(i => !i.done); speichern(); blattZu(); render();
+    toast(`${weg.length} entfernt`, () => { S.items.push(...weg); speichern(); render(); });
+    return;
+  }
+  if (a === 'alles') {
+    if (!S.items.length) { blattZu(); return; }
+    const alt = S.items; S.items = []; speichern(); blattZu(); render();
+    toast('Liste geleert', () => { S.items = alt; speichern(); render(); });
+    return;
+  }
+  if (a === 'laden') {
+    const name = (prompt('Name des Ladens (z. B. „Rewe“ oder „Lidl Bahnhof“):') || '').trim();
+    if (!name) return;
+    const basis = laden_();
+    const l = {id: uid(), name, vorlage: basis.vorlage || 'lidl', order: [...basis.order]};
+    S.laeden.push(l); S.ladenId = l.id; speichern(); render(); wegOeffnen();
+    toast(`Laufweg von ${basis.name} übernommen – jetzt anpassen`);
+    return;
+  }
+  if (a === 'sichern') {
+    const blob = new Blob([JSON.stringify(S, null, 1)], {type: 'application/json'});
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a'); link.href = url; link.download = `laufzettel-${new Date().toISOString().slice(0, 10)}.json`;
+    document.body.appendChild(link); link.click(); link.remove(); setTimeout(() => URL.revokeObjectURL(url), 2000);
+    blattZu(); return;
+  }
+  if (a === 'laden-datei') { $('#dateiEin').click(); return; }
+}
+$('#dateiEin').addEventListener('change', async e => {
+  const f = e.target.files[0]; if (!f) return;
+  try { const s = JSON.parse(await f.text()); if (!s.laeden) throw 0; S = pruefe(s); speichern(); blattZu(); render(); toast('Sicherung eingespielt'); }
+  catch (_) { toast('Diese Datei ist keine Laufzettel-Sicherung'); }
+  e.target.value = '';
+});
+
+async function teilen() {
+  const l = laden_();
+  const offen = S.items.filter(i => !i.done);
+  let t = `Einkauf ${l.name}\n`;
+  for (const a of l.order) {
+    const g = offen.filter(i => i.kat === a); if (!g.length) continue;
+    t += `\n${ABT[a].ico} ${ABT[a].name}\n` + g.map(i => `– ${i.anz && i.anz !== 1 ? i.anz + '× ' : i.menge ? i.menge + ' ' : ''}${i.name}`).join('\n') + '\n';
+  }
+  try {
+    if (navigator.share) await navigator.share({text: t});
+    else { await navigator.clipboard.writeText(t); toast('Liste kopiert'); }
+  } catch (_) {}
+  blattZu();
+}
+
+/* Laufweg ziehen */
+function wegOeffnen() {
+  const l = laden_();
+  $('#wegTitel').textContent = `Laufweg ${l.name}`;
+  $('#wegLadenWeg').style.display = S.laeden.length > 1 ? '' : 'none';
+  wegZeichnen();
+  blattAuf('#blattWeg');
+}
+function wegZeichnen() {
+  const l = laden_();
+  $('#wegliste').innerHTML = l.order.map((a, i) =>
+    `<li data-abt="${a}"><span class="nr">${i + 1}</span><span class="ico">${ABT[a].ico}</span><span class="n">${ABT[a].name}</span><span class="griff">
+     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 8h14M5 12h14M5 16h14"/></svg></span></li>`).join('');
+}
+(function ziehen() {
+  const ul = $('#wegliste');
+  let z = null;
+  ul.addEventListener('pointerdown', e => {
+    const g = e.target.closest('.griff'); if (!g) return;
+    e.preventDefault();
+    const li = g.closest('li');
+    const items = [...ul.children];
+    const h = li.getBoundingClientRect().height + 6;
+    const blatt = $('#blattWeg');
+    z = {li, items, h, blatt, start: items.indexOf(li), y0: e.clientY, s0: blatt.scrollTop, y: e.clientY, ziel: items.indexOf(li)};
+    li.classList.add('zieht');
+    g.setPointerCapture(e.pointerId);
+    // Am Rand des Blattes automatisch weiterscrollen
+    z.takt = setInterval(() => {
+      if (!z) return;
+      const r = z.blatt.getBoundingClientRect();
+      const v = z.y < r.top + 90 ? -10 : z.y > r.bottom - 90 ? 10 : 0;
+      if (v) { z.blatt.scrollTop += v; bewege(); }
+    }, 16);
+  });
+  ul.addEventListener('pointermove', e => { if (z) { z.y = e.clientY; bewege(); } });
+  function bewege() {
+    const dy = z.y - z.y0 + (z.blatt.scrollTop - z.s0);
+    z.li.style.transform = `translateY(${dy}px)`;
+    z.ziel = Math.max(0, Math.min(z.items.length - 1, z.start + Math.round(dy / z.h)));
+    z.items.forEach((x, i) => {
+      if (x === z.li) return;
+      let s = 0;
+      if (z.ziel > z.start && i > z.start && i <= z.ziel) s = -z.h;
+      if (z.ziel < z.start && i < z.start && i >= z.ziel) s = z.h;
+      x.style.transform = s ? `translateY(${s}px)` : '';
+    });
+  }
+  const ende = () => {
+    if (!z) return;
+    clearInterval(z.takt);
+    const l = laden_();
+    const [a] = l.order.splice(z.start, 1);
+    l.order.splice(z.ziel, 0, a);
+    speichern(); z = null; wegZeichnen();
+  };
+  ul.addEventListener('pointerup', ende);
+  ul.addEventListener('pointercancel', ende);
+})();
+$('#wegReset').addEventListener('click', () => {
+  const l = laden_(); l.order = [...LAUFWEG[l.vorlage || 'lidl']]; speichern(); wegZeichnen(); toast('Standard-Laufweg wiederhergestellt');
+});
+$('#wegFertig').addEventListener('click', () => { blattZu(); render(); });
+$('#wegLadenWeg').addEventListener('click', () => {
+  const l = laden_();
+  if (S.laeden.length < 2 || !confirm(`${l.name} mit Laufweg und gemerkten Preisen löschen?`)) return;
+  S.laeden = S.laeden.filter(x => x !== l); delete S.preise[l.id]; S.ladenId = S.laeden[0].id;
+  speichern(); blattZu(); render();
+});
+
+/* Toast mit Rückgängig */
+let toastTimer = null, toastRueck = null;
+function toast(text, rueck) {
+  $('#toastText').textContent = text;
+  toastRueck = rueck || null;
+  $('#toastKnopf').style.display = rueck ? '' : 'none';
+  $('#toast').classList.add('auf');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => $('#toast').classList.remove('auf'), rueck ? 4500 : 2600);
+}
+$('#toastKnopf').addEventListener('click', () => { if (toastRueck) toastRueck(); toastRueck = null; $('#toast').classList.remove('auf'); });
+
+/* Kopfhöhe für klebende Abteilungsköpfe */
+const kopfHoehe = () => document.documentElement.style.setProperty('--kopf', $('#kopf').offsetHeight + 'px');
+new ResizeObserver(kopfHoehe).observe($('#kopf'));
+
+render();
+if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => {});
+window.__lz = {S: () => S, hinzufuegen, zerlege, preisVon};
+</script>
+</body>
+</html>
