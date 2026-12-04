@@ -1,6 +1,6 @@
 /* Laufzettel – Offline-Speicher. Bei jedem Update VERSION erhöhen. */
-const VERSION = 'laufzettel-1';
-const DATEIEN = ['./', 'index.html', 'katalog.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-180.png'];
+const VERSION = 'laufzettel-3';
+const DATEIEN = ['./', 'index.html', 'katalog.js?v=3', 'lernen.js?v=3', 'sprache.js?v=3', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-180.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(DATEIEN)).then(() => self.skipWaiting()));

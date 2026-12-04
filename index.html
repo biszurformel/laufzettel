@@ -40,7 +40,8 @@ h1 .logo svg{width:18px;height:18px}
 .laden.neu{color:var(--leise);font-weight:500}
 
 /* Liste */
-main{padding:4px 12px 240px}
+main{padding:4px 12px calc(var(--fuss,220px) + 24px)}
+li.zeile{scroll-margin-top:calc(var(--kopf) + 36px);scroll-margin-bottom:calc(var(--fuss,220px) + 12px)}
 .abt{margin-top:14px}
 .abt-kopf{position:sticky;top:var(--kopf);z-index:5;display:flex;align-items:center;gap:8px;padding:6px 6px;background:var(--bg);font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--leise)}
 .abt-kopf .nr{width:22px;height:22px;border-radius:50%;background:var(--gruen-hell);color:var(--gruen);display:grid;place-items:center;font-size:12px;letter-spacing:0}
@@ -91,6 +92,42 @@ footer{position:fixed;left:0;right:0;bottom:0;z-index:30;background:linear-gradi
 .chip:active{background:var(--gruen-hell)}
 .chip .plus{color:var(--gruen);font-weight:800}
 .chip.titel{background:none;border:0;box-shadow:none;color:var(--leise);font-size:13px;padding:8px 2px}
+.chip{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.chip .mehr{color:var(--leise);font-size:11px;margin-left:-2px}
+.chip.stoebern{background:var(--gruen-hell);border-color:var(--gruen-hell);color:var(--gruen);font-weight:700}
+/* Vorschlagsfläche: beim Tippen mehrere Zeilen statt einer Wischzeile */
+.chips.flaeche{flex-wrap:wrap;overflow-x:hidden;overflow-y:auto;max-height:min(184px,34dvh);padding:2px 2px 10px;
+  -webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 18px),transparent);mask-image:linear-gradient(to bottom,#000 calc(100% - 18px),transparent)}
+.chips.flaeche .chip{padding:7px 12px}
+.chips.flaeche .chip.titel{padding:7px 2px 7px 4px}
+
+/* Abteilungs-Kacheln (leere Liste und Warenblatt) */
+.kacheln{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:0 2px}
+.kachel{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:92px;padding:10px 6px;border-radius:16px;background:var(--karte);border:1px solid var(--linie);box-shadow:var(--schatten);text-align:center}
+.kachel:active{background:var(--gruen-hell)}
+.kachel .ico{font-size:28px;line-height:1}
+.kachel .n{font-size:13px;font-weight:650;line-height:1.2}
+.kachel .z{font-size:11px;color:var(--leise)}
+.kachel .drauf{position:absolute;top:6px;right:6px;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:var(--gruen);color:var(--gruen-tinte);font-size:12px;font-weight:800;display:grid;place-items:center}
+.leer.klein{margin:22px 18px 16px}
+.leer.klein b{margin-top:0}
+.leer .unterzeile{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--leise);margin:22px 0 8px;text-align:left;padding:0 4px}
+
+/* Warenblatt */
+#blattWaren{height:88vh;padding-top:0}
+.wkopf{position:sticky;top:0;z-index:3;background:var(--karte);display:flex;align-items:center;gap:6px;padding:10px 0 8px;margin:0 -2px}
+.wkopf h2{flex:1;margin:0;font-size:19px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wkopf .zurueck{width:40px;height:40px;flex:none}
+.wkopf .zurueck[hidden]{display:none}
+.wkopf .fertig{flex:none;height:40px;padding:0 16px;border-radius:12px;background:var(--gruen);color:var(--gruen-tinte);font-weight:700}
+#wUnter{margin:0 0 12px}
+.wgruppe{display:flex;flex-wrap:wrap;gap:8px;padding:12px 0;border-top:1px solid var(--linie)}
+.wgruppe:first-child{border-top:0;padding-top:2px}
+.wgruppe .chip{box-shadow:none}
+.wgruppe .chip.ober{font-weight:700;background:var(--bg)}
+.wgruppe .chip.sorte{background:var(--karte)}
+.chip.drauf{background:var(--gruen-hell);border-color:var(--gruen);color:var(--tinte)}
+.chip .anz{min-width:20px;height:20px;padding:0 5px;margin-right:-4px;border-radius:10px;background:var(--gruen);color:var(--gruen-tinte);font-size:12px;font-weight:800;display:grid;place-items:center}
 .zuordnung{font-size:13px;color:var(--leise);padding:0 8px 6px;min-height:0}
 .zuordnung:empty{display:none}
 .eingabe{display:flex;gap:8px}
@@ -139,8 +176,55 @@ footer{position:fixed;left:0;right:0;bottom:0;z-index:30;background:linear-gradi
 #wegliste .n{flex:1;font-weight:600}
 #wegliste .griff{width:46px;height:46px;display:grid;place-items:center;touch-action:none;color:var(--leise);cursor:grab}
 
-.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 150px);z-index:80;transform:translate(-50%,20px);opacity:0;pointer-events:none;transition:.2s;background:#222a25;color:#fff;border-radius:12px;padding:10px 10px 10px 16px;display:flex;gap:14px;align-items:center;font-size:15px;max-width:calc(100% - 32px);box-shadow:0 6px 20px rgba(0,0,0,.25)}
-.toast.auf{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+/* Laufweg lernen */
+.schalter{display:flex;align-items:center;gap:12px;padding:12px 14px;margin:0 0 6px;border-radius:12px;background:var(--gruen-hell);font-weight:600}
+.schalter input{width:22px;height:22px;accent-color:var(--gruen);flex:none}
+#wegStatus{margin:0 2px 14px}
+
+/* Spracheingabe */
+.eingabe .mic{flex:none;width:54px;height:54px;border-radius:16px;background:var(--karte);border:1.5px solid var(--linie);display:grid;place-items:center;color:var(--gruen);box-shadow:var(--schatten)}
+.eingabe .mic svg{width:24px;height:24px}
+#form.hoert .mic{background:#d9443a;border-color:#d9443a;color:#fff;animation:puls 1.2s infinite}
+#form.hoert input{border-color:#d9443a}
+@keyframes puls{0%{box-shadow:0 0 0 0 rgba(217,68,58,.55)}100%{box-shadow:0 0 0 16px rgba(217,68,58,0)}}
+
+/* Wischen zum Abhaken */
+li.zeile.wischt{transition:none;background:rgba(30,127,79,calc(var(--wisch,0) * .3))}
+
+/* Einkaufsmodus */
+.los{flex:none;height:38px;padding:0 14px;border-radius:999px;background:var(--gruen-hell);color:var(--gruen);font-weight:700;font-size:15px}
+.los[hidden]{display:none}
+body.einkauf .los{background:var(--gruen);color:var(--gruen-tinte)}
+body.einkauf li.zeile{min-height:70px;gap:14px}
+body.einkauf .name{font-size:20px}
+body.einkauf .haken{width:32px;height:32px}
+body.einkauf .haken svg{width:18px;height:18px}
+body.einkauf .wagen li.zeile{min-height:50px}
+body.einkauf .wagen .name{font-size:16px}
+body.einkauf .chips,body.einkauf .zuordnung,body.einkauf #summe,body.einkauf #btnWaren{display:none}
+body.einkauf:not(.eingabe-auf) #form{display:none}
+.abt.jetzt .abt-kopf{color:var(--gruen)}
+.abt.jetzt .abt-kopf .nr{background:var(--gruen);color:var(--gruen-tinte)}
+.abt.jetzt ul{box-shadow:0 0 0 2px var(--gruen),var(--schatten)}
+.abt-kopf .marke{font-size:11px;padding:2px 7px;border-radius:6px;background:var(--gruen);color:var(--gruen-tinte);letter-spacing:.03em}
+.wagen .abt-kopf.klapp{cursor:pointer}
+#fortschritt{display:none;padding-bottom:10px}
+body.einkauf #fortschritt{display:block}
+body.einkauf.eingabe-auf #fortschritt{padding-bottom:10px}
+.balken{height:8px;border-radius:4px;background:var(--linie);overflow:hidden;margin:0 6px 10px}
+.balken i{display:block;height:100%;width:0;background:var(--gruen);transition:width .4s ease}
+.fzeile{display:flex;align-items:center;gap:12px;padding:0 6px;font-size:15px;color:var(--leise)}
+.fzeile b{color:var(--tinte);font-size:20px}
+.fzeile .plusware{margin-left:auto;flex:none;height:46px;padding:0 16px;border-radius:14px;background:var(--karte);border:1.5px solid var(--linie);font-weight:700;color:var(--gruen);box-shadow:var(--schatten)}
+.fertig-kopf{text-align:center;padding:6px 0 4px}
+.fertig-kopf .gross{font-size:52px;line-height:1.1}
+.fertig-kopf .unter{margin:6px 0 0}
+.knoepfe.senkrecht{flex-direction:column}
+.knoepfe.senkrecht .knopf{flex:none;width:100%}
+.knopf.leise{background:none;border:0;color:var(--leise);font-weight:600;height:42px}
+
+.toast{position:fixed;left:0;right:0;margin:0 auto;width:fit-content;bottom:calc(env(safe-area-inset-bottom) + 150px);z-index:80;transform:translateY(20px);opacity:0;pointer-events:none;transition:.2s;background:#222a25;color:#fff;border-radius:12px;padding:10px 10px 10px 16px;display:flex;gap:14px;align-items:center;font-size:15px;max-width:calc(100% - 32px);box-shadow:0 6px 20px rgba(0,0,0,.25)}
+.toast.auf{opacity:1;transform:none;pointer-events:auto}
 .toast button{color:#7fe0ad;font-weight:800;padding:6px 8px}
 </style>
 </head>
@@ -149,6 +233,8 @@ footer{position:fixed;left:0;right:0;bottom:0;z-index:30;background:linear-gradi
 <header id="kopf">
   <div class="kopfzeile">
     <h1><span class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h9M4 12h7M4 17h5"/><path d="m14 15 2.5 2.5L21 12"/></svg></span>Laufzettel</h1>
+    <button class="los" id="btnEinkauf" hidden>🛒 Einkaufen</button>
+    <button class="rund" id="btnWaren" aria-label="Alle Waren nach Abteilungen"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg></button>
     <button class="rund" id="btnMenue" aria-label="Menü"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></button>
   </div>
   <nav class="laeden" id="laeden"></nav>
@@ -157,11 +243,16 @@ footer{position:fixed;left:0;right:0;bottom:0;z-index:30;background:linear-gradi
 <main id="liste"></main>
 
 <footer>
+  <div id="fortschritt">
+    <div class="balken"><i id="balken"></i></div>
+    <div class="fzeile"><span id="fText"></span><button class="plusware" id="btnPlusWare" type="button">+ Ware</button></div>
+  </div>
   <div class="summe" id="summe"></div>
   <div class="chips" id="chips"></div>
   <div class="zuordnung" id="zuordnung"></div>
   <form class="eingabe" id="form" autocomplete="off">
     <input id="eingabe" type="text" placeholder="Was brauchst du?" enterkeyhint="done" autocapitalize="sentences" spellcheck="false">
+    <button class="mic" id="btnMic" type="button" aria-label="Spracheingabe"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
     <button class="add" type="submit" aria-label="Hinzufügen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
   </form>
 </footer>
@@ -189,6 +280,17 @@ footer{position:fixed;left:0;right:0;bottom:0;z-index:30;background:linear-gradi
   </div>
 </section>
 
+<!-- Alle Waren: Abteilungen → Waren → Sorten -->
+<section class="blatt" id="blattWaren">
+  <div class="wkopf">
+    <button class="rund zurueck" id="wZurueck" aria-label="Zurück"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></svg></button>
+    <h2 id="wTitel">Alle Waren</h2>
+    <button class="fertig" id="wFertig">Fertig</button>
+  </div>
+  <p class="unter" id="wUnter"></p>
+  <div id="wInhalt"></div>
+</section>
+
 <!-- Menü -->
 <section class="blatt menue" id="blattMenue">
   <div class="griffleiste"></div>
@@ -210,7 +312,9 @@ footer{position:fixed;left:0;right:0;bottom:0;z-index:30;background:linear-gradi
 <section class="blatt" id="blattWeg">
   <div class="griffleiste"></div>
   <h2 id="wegTitel">Laufweg</h2>
-  <p class="unter">Ziehe die Abteilungen am Griff ≡ in die Reihenfolge, in der du durch deine Filiale gehst. Die Liste sortiert sich danach.</p>
+  <label class="schalter"><input type="checkbox" id="wegLernen"><span>Laufweg beim Einkaufen automatisch lernen</span></label>
+  <p class="hinweis" id="wegStatus"></p>
+  <p class="unter">Du kannst die Abteilungen auch selbst am Griff ≡ in die richtige Reihenfolge ziehen. Die Liste sortiert sich danach.</p>
   <ul id="wegliste"></ul>
   <div class="knoepfe">
     <button class="knopf" id="wegReset">Standard</button>
@@ -219,9 +323,26 @@ footer{position:fixed;left:0;right:0;bottom:0;z-index:30;background:linear-gradi
   </div>
 </section>
 
+<!-- Einkauf abschließen -->
+<section class="blatt" id="blattFertig">
+  <div class="griffleiste"></div>
+  <div class="fertig-kopf">
+    <div class="gross" id="fGross">🎉</div>
+    <h2 id="fTitel">Alles im Wagen!</h2>
+    <p class="unter" id="fInfo"></p>
+  </div>
+  <div class="knoepfe senkrecht">
+    <button class="knopf haupt" id="fAbschliessen">Einkauf abschließen</button>
+    <button class="knopf" id="fWeiter">Weiter einkaufen</button>
+    <button class="knopf leise" id="fNurBeenden">Nur den Einkaufsmodus beenden</button>
+  </div>
+</section>
+
 <div class="toast" id="toast"><span id="toastText"></span><button id="toastKnopf">Rückgängig</button></div>
 
-<script src="katalog.js"></script>
+<script src="katalog.js?v=3"></script>
+<script src="lernen.js?v=3"></script>
+<script src="sprache.js?v=3"></script>
 <script>
 'use strict';
 /* ================= Zustand ================= */
@@ -243,6 +364,8 @@ function neuerZustand() {
     preise: {},         // ladenId → key → {p, t}
     katEigen: {},       // key → kat (eigene Zuordnung, wird gemerkt)
     verlauf: {},        // key → {name, kat, n, t}
+    tour: null,         // laufender Einkauf: {ladenId, ev:[{id,key,kat,t}]} – daraus lernt der Laufweg
+    einkauf: null,      // Einkaufsmodus: {start}
   };
 }
 function laden() {
@@ -262,6 +385,7 @@ function pruefe(s) {
 let S = laden();
 const speichern = () => localStorage.setItem(SPEICHER, JSON.stringify(S));
 const laden_ = () => S.laeden.find(l => l.id === S.ladenId);
+let wagenAuf = false;     // „Im Wagen“ im Einkaufsmodus aufgeklappt?
 
 /* ================= Logik ================= */
 const EINHEIT_ANZ = /^(x|×|stk\.?|stück|stueck)$/i;
@@ -285,7 +409,7 @@ function zuordnen(name) {
   const kat = S.katEigen[key] || (e ? e.kat : 'sonstiges');
   return {e, key, kat};
 }
-const katEintrag = key => KATALOG.find(e => e.key === key) || null;
+const katEintrag = key => NACH_KEY.get(key) || null;
 
 function preisVon(item, ladenId = S.ladenId) {
   const eigen = S.preise[ladenId] && S.preise[ladenId][item.key];
@@ -296,17 +420,18 @@ function preisVon(item, ladenId = S.ladenId) {
   return {p: e.p, eigen: false};
 }
 
-function hinzufuegen(text) {
+/* text: Eingabe wie „2 Gurken“; eintrag (optional): Katalogware, wenn sie direkt angetippt wurde */
+function hinzufuegen(text, still, eintrag) {
   const z = zerlege(text);
-  if (!z.name) return;
-  const {key, kat} = zuordnen(z.name);
+  if (!z.name) return null;
+  const {key, kat} = eintrag ? {key: eintrag.key, kat: S.katEigen[eintrag.key] || eintrag.kat} : zuordnen(z.name);
   const da = S.items.find(i => !i.done && i.key === key);
   let item;
   if (da) {
     da.anz = (da.anz || 1) + (z.anz || 1);
     if (z.menge) da.menge = z.menge;
     item = da;
-    toast(`${da.name} steht schon drauf – jetzt ${da.anz}×`);
+    if (!still) toast(`${da.name} steht schon drauf – jetzt ${da.anz}×`);
   } else {
     item = {id: uid(), name: z.name, key, kat, anz: z.anz, menge: z.menge, done: false, t: Date.now()};
     S.items.push(item);
@@ -314,8 +439,11 @@ function hinzufuegen(text) {
   const v = S.verlauf[key] || {n: 0};
   S.verlauf[key] = {name: v.name && v.n > 2 ? v.name : z.name, kat, n: v.n + 1, t: Date.now()};
   speichern();
-  render(item.id);
+  if (!still) render(item.id);
+  return item;
 }
+
+const vibriere = muster => { try { navigator.vibrate && navigator.vibrate(muster); } catch (_) {} };
 
 function umschalten(id) {
   const it = S.items.find(i => i.id === id);
@@ -323,14 +451,54 @@ function umschalten(id) {
   const li = document.querySelector(`li[data-id="${id}"]`);
   if (!it.done) {
     it.done = true; it.tDone = Date.now();
+    tourNotiz(it);
+    const restAbt = S.items.filter(i => !i.done && i.kat === it.kat).length;
+    const restAlle = S.items.filter(i => !i.done).length;
+    vibriere(restAlle === 0 ? [40, 70, 40, 70, 120] : restAbt === 0 ? [20, 50, 20] : 25);
     speichern();
     if (li) {
       li.classList.add('abgehakt');
       setTimeout(() => { li.classList.add('raus'); setTimeout(render, 220); }, 330);
     } else render();
-    toast(`${it.name} im Wagen`, () => { it.done = false; speichern(); render(); });
+    const zusatz = restAlle && !restAbt ? ` · ${ABT[it.kat].name} erledigt` : '';
+    toast(`${it.name} im Wagen${zusatz}`, () => { it.done = false; tourStreiche(it.id); speichern(); render(); });
+    if (!restAlle) {
+      if (S.einkauf) setTimeout(() => fertigZeigen(), 750);
+      else setTimeout(() => { const m = tourAbschliessen(); if (m) toast(m); }, 1800);
+    }
   } else {
-    it.done = false; speichern(); render(id);
+    it.done = false; tourStreiche(it.id); speichern(); render(id);
+  }
+}
+
+/* ================= Laufweg lernen ================= */
+function tourNotiz(it) {
+  const jetzt = Date.now();
+  if (S.tour && (S.tour.ladenId !== S.ladenId || jetzt - S.tour.ev[S.tour.ev.length - 1].t > LERNEN.PAUSE)) tourAbschliessen();
+  if (!S.tour) S.tour = {ladenId: S.ladenId, ev: []};
+  S.tour.ev.push({id: it.id, key: it.key, kat: it.kat, t: jetzt});
+}
+function tourStreiche(id) {
+  if (!S.tour) return;
+  S.tour.ev = S.tour.ev.filter(e => e.id !== id);
+  if (!S.tour.ev.length) S.tour = null;
+}
+/* Einkauf auswerten; gibt eine Meldung zurück (leer = nichts zu sagen) */
+function tourAbschliessen() {
+  const tour = S.tour; S.tour = null;
+  if (!tour || !tour.ev.length) { speichern(); return ''; }
+  const l = S.laeden.find(x => x.id === tour.ladenId);
+  if (!l || l.lernen === false) { speichern(); return ''; }
+  const grund = LERNEN.pruefeTour(tour.ev);
+  if (grund) { speichern(); return tour.ev.length >= 4 ? `Laufweg nicht gelernt: ${grund}` : ''; }
+  const r = LERNEN.lerne(l, tour.ev);
+  speichern();
+  return r.geaendert ? `🧭 Laufweg ${l.name} angepasst (${l.touren}. Einkauf gelernt)` : `🧭 Laufweg ${l.name} passt (${l.touren} Einkäufe gelernt)`;
+}
+function tourPruefen() {
+  if (S.tour && S.tour.ev.length && Date.now() - S.tour.ev[S.tour.ev.length - 1].t > LERNEN.PAUSE) {
+    const m = tourAbschliessen(); if (m) toast(m);
+    render();
   }
 }
 
@@ -362,25 +530,43 @@ function render(markiereId) {
 
   const offen = S.items.filter(i => !i.done);
   const fertig = S.items.filter(i => i.done).sort((a, b) => b.tDone - a.tDone);
+  const modus = !!S.einkauf;
+  document.body.classList.toggle('einkauf', modus);
+  if (!modus) document.body.classList.remove('eingabe-auf');
+  $('#btnEinkauf').hidden = !modus && !offen.length;
+  $('#btnEinkauf').textContent = modus ? '✓ Fertig' : '🛒 Einkaufen';
   let html = '';
   if (!S.items.length) {
-    html = `<div class="leer"><div class="gross">🛒</div><b>Die Liste ist leer</b>Tippe unten ein, was du brauchst – die App sortiert alles in der Reihenfolge, in der du durch den ${esc(l.name)} läufst.</div>`;
+    html = `<div class="leer klein"><b>Die Liste ist leer</b>Tippe unten ein, sprich es ein oder stöbere in den Abteilungen – sortiert wird nach deinem Laufweg im ${esc(l.name)}.
+      <div class="unterzeile">Stöbern nach Abteilungen</div></div>
+      <div class="kacheln">${kachelnHTML(l)}</div>`;
   } else {
     let schritt = 0;
     for (const a of l.order) {
-      const gruppe = offen.filter(i => i.kat === a).sort((x, y) => x.t - y.t);
+      const gruppe = LERNEN.sortiere(l, offen.filter(i => i.kat === a));
       if (!gruppe.length) continue;
       schritt++;
-      html += `<section class="abt"><div class="abt-kopf"><span class="nr">${schritt}</span><span class="ico">${ABT[a].ico}</span>${esc(ABT[a].name)}<span class="zahl">${gruppe.length}</span></div>
+      const jetzt = modus && schritt === 1;
+      html += `<section class="abt ${jetzt ? 'jetzt' : ''}"><div class="abt-kopf"><span class="nr">${schritt}</span><span class="ico">${ABT[a].ico}</span>${esc(ABT[a].name)}${jetzt ? '<span class="marke">JETZT</span>' : ''}<span class="zahl">${gruppe.length}</span></div>
         <ul>${gruppe.map(i => zeileHTML(i, false)).join('')}</ul></section>`;
     }
     if (!offen.length) html += `<div class="leer" style="margin:30px 24px"><div class="gross">🎉</div><b>Alles im Wagen!</b></div>`;
     if (fertig.length) {
-      html += `<section class="abt wagen"><div class="abt-kopf"><span class="ico">🧺</span>Im Wagen (${fertig.length})<button class="leeren" data-akt="wagenleeren">Entfernen</button></div>
-        <ul>${fertig.map(i => zeileHTML(i, true)).join('')}</ul></section>`;
+      const zu = modus && !wagenAuf;
+      html += `<section class="abt wagen"><div class="abt-kopf ${modus ? 'klapp' : ''}" ${modus ? 'data-akt="wagenklapp"' : ''}><span class="ico">🧺</span>Im Wagen (${fertig.length})${modus ? (zu ? ' ▸' : ' ▾') : ''}${modus ? '' : '<button class="leeren" data-akt="wagenleeren">Entfernen</button>'}</div>
+        ${zu ? '' : `<ul>${fertig.map(i => zeileHTML(i, true)).join('')}</ul>`}</section>`;
     }
   }
   $('#liste').innerHTML = html;
+
+  // Fortschritt im Einkaufsmodus
+  if (modus) {
+    const n = S.items.length, d = fertig.length;
+    let w = 0, schaetzW = false;
+    for (const i of fertig) { const p = preisVon(i); if (p) { w += p.p; if (!p.eigen) schaetzW = true; } }
+    $('#balken').style.width = (n ? Math.round(100 * d / n) : 0) + '%';
+    $('#fText').innerHTML = `<b>${d}</b> von ${n} im Wagen · ${schaetzW ? '≈ ' : ''}${euro(w)}`;
+  }
 
   // Summe
   let summe = 0, ohne = 0, schaetz = 0;
@@ -399,38 +585,139 @@ function render(markiereId) {
 }
 
 /* ================= Vorschläge ================= */
-const STANDARD_VORSCHLAG = ['Milch', 'Brot', 'Eier', 'Butter', 'Bananen', 'Gurke', 'Tomaten', 'Käse', 'Joghurt', 'Nudeln', 'Äpfel', 'Kaffee', 'Toilettenpapier', 'Wasser'];
+const STANDARD_VORSCHLAG = ['Milch', 'Brot', 'Brötchen', 'Eier', 'Butter', 'Käse', 'Joghurt', 'Quark', 'Sahne', 'Bananen', 'Äpfel', 'Gurke', 'Tomaten', 'Paprika', 'Zwiebeln', 'Kartoffeln', 'Karotten', 'Salat', 'Aufschnitt', 'Hackfleisch', 'Hähnchenbrust', 'Nudeln', 'Reis', 'Passierte Tomaten', 'Toast', 'Müsli', 'Kaffee', 'Wasser', 'Saft', 'Schokolade', 'Chips', 'Toilettenpapier', 'Küchenrolle', 'Spülmittel'];
+const vorschlagAus = (name, key, kat) => ({name, key, kat: S.katEigen[key] || kat, e: katEintrag(key)});
+/* Ein Vorschlag als Knopf; Oberbegriffe (mit Sorten) tragen ▾ und öffnen bei langem Druck die Sorten */
+function chipHTML(v, text, extra = '') {
+  const ober = v.e && v.e.sorten && norm(v.name) === v.e.key ? ` data-ober="${esc(v.e.key)}"` : '';
+  return `<button class="chip" data-chip="${esc(text)}"${ober}><span>${ABT[v.kat].ico}</span>${esc(v.name)}${ober ? '<span class="mehr">▾</span>' : ''}${extra}</button>`;
+}
 function chipsZeigen() {
   const ein = $('#eingabe');
   const text = ein.value.trim();
+  const fokus = document.activeElement === ein;
+  const box = $('#chips');
   const aufListe = new Set(S.items.filter(i => !i.done).map(i => i.key));
-  let liste = [];
+  box.classList.toggle('flaeche', fokus || !!text);
+  const gesehen = new Set(), gesehenName = new Set();
+  const nimm = (liste, v, auchAufListe) => {
+    const nn = norm(v.name);
+    if ((!auchAufListe && aufListe.has(v.key)) || gesehen.has(v.key) || gesehenName.has(nn)) return;
+    gesehen.add(v.key); gesehenName.add(nn); liste.push(v);
+  };
   if (!text) {
-    if (document.activeElement !== ein && S.items.length) { $('#chips').innerHTML = ''; $('#zuordnung').textContent = ''; return; }
-    const oft = Object.entries(S.verlauf).sort((a, b) => b[1].n - a[1].n || b[1].t - a[1].t).map(([k, v]) => ({name: v.name, key: k, kat: v.kat}));
-    const std = STANDARD_VORSCHLAG.map(n => { const z = zuordnen(n); return {name: n, key: z.key, kat: z.kat}; });
-    const gesehen = new Set();
-    for (const v of [...oft, ...std]) if (!aufListe.has(v.key) && !gesehen.has(v.key)) { gesehen.add(v.key); liste.push(v); }
-    liste = liste.slice(0, 14);
-    $('#chips').innerHTML = (liste.length ? `<span class="chip titel">${Object.keys(S.verlauf).length ? 'Oft gekauft' : 'Vorschläge'}</span>` : '')
-      + liste.map(v => `<button class="chip" data-chip="${esc(v.name)}"><span>${ABT[v.kat].ico}</span>${esc(v.name)}</button>`).join('');
     $('#zuordnung').textContent = '';
+    if (!fokus && S.items.length) { box.innerHTML = ''; return; }
+    const oft = [], std = [];
+    for (const [k, v] of Object.entries(S.verlauf).sort((a, b) => b[1].n - a[1].n || b[1].t - a[1].t)) {
+      nimm(oft, vorschlagAus(v.name, k, v.kat)); if (oft.length >= 16) break;
+    }
+    for (const n of STANDARD_VORSCHLAG) { const e = NACH_KEY.get(norm(n)); if (e) nimm(std, vorschlagAus(e.name, e.key, e.kat)); }
+    if (!fokus) {   // Ruhezustand bei leerer Liste: eine Wischzeile
+      const liste = [...oft, ...std].slice(0, 14);
+      box.innerHTML = (liste.length ? `<span class="chip titel">${oft.length ? 'Oft gekauft' : 'Vorschläge'}</span>` : '') + liste.map(v => chipHTML(v, v.name)).join('');
+      return;
+    }
+    // Eingabe aktiv: Fläche mit vielen Vorschlägen
+    let html = `<button class="chip stoebern" data-akt="waren">▦ Alle Waren</button>`;
+    if (oft.length) html += `<span class="chip titel">Oft gekauft</span>` + oft.map(v => chipHTML(v, v.name)).join('');
+    const rest = std.slice(0, Math.max(12, 34 - oft.length));
+    if (rest.length) html += `<span class="chip titel">${oft.length ? 'Beliebt' : 'Vorschläge'}</span>` + rest.map(v => chipHTML(v, v.name)).join('');
+    box.innerHTML = html; box.scrollTop = 0;
     return;
   }
-  // Tippen: eigener Verlauf zuerst, dann Katalog
+  // Tippen: eigener Verlauf zuerst, dann Katalog (Oberbegriff, dann seine Sorten)
   const z = zerlege(text);
   const n = norm(z.name);
-  const ausVerlauf = Object.entries(S.verlauf).filter(([k, v]) => norm(v.name).startsWith(n) || k.startsWith(n))
-    .sort((a, b) => b[1].n - a[1].n).map(([k, v]) => ({name: v.name, key: k, kat: v.kat}));
-  const ausKat = vorschlaege(z.name, 14).map(e => ({name: e.name, key: e.key, kat: S.katEigen[e.key] || e.kat}));
-  const gesehen = new Set();
-  for (const v of [...ausVerlauf, ...ausKat]) if (!gesehen.has(v.key)) { gesehen.add(v.key); liste.push(v); }
+  const liste = [];
+  if (n) {
+    Object.entries(S.verlauf).filter(([k, v]) => norm(v.name).startsWith(n) || k.startsWith(n))
+      .sort((a, b) => b[1].n - a[1].n).slice(0, 6).forEach(([k, v]) => nimm(liste, vorschlagAus(v.name, k, v.kat), true));
+    vorschlaege(z.name, 30).forEach(e => nimm(liste, vorschlagAus(e.name, e.key, e.kat), true));
+  }
   const vorsatz = (z.anz ? z.anz + ' ' : z.menge ? z.menge + ' ' : '');
-  $('#chips').innerHTML = liste.slice(0, 12).map(v =>
-    `<button class="chip" data-chip="${esc(vorsatz + v.name)}"><span>${ABT[v.kat].ico}</span>${esc(v.name)}${aufListe.has(v.key) ? ' <span class="plus">+1</span>' : ''}</button>`).join('');
+  box.innerHTML = liste.slice(0, 30).map(v => chipHTML(v, vorsatz + v.name, aufListe.has(v.key) ? ' <span class="plus">+1</span>' : '')).join('');
+  box.scrollTop = 0;
   const zu = zuordnen(z.name);
-  $('#zuordnung').innerHTML = `„${esc(z.name)}“ kommt zu ${ABT[zu.kat].ico} <b>${esc(ABT[zu.kat].name)}</b>${zu.kat === 'sonstiges' ? ' – nach dem Hinzufügen antippen und Abteilung wählen' : ''}`;
+  $('#zuordnung').innerHTML = !z.name ? '' : zu.kat !== 'sonstiges'
+    ? `„${esc(z.name)}“ kommt zu ${ABT[zu.kat].ico} <b>${esc(ABT[zu.kat].name)}</b>`
+    : liste.length ? '' : `„${esc(z.name)}“ kenne ich noch nicht – nach dem Hinzufügen antippen und Abteilung wählen`;
 }
+
+/* ================= Alle Waren (Stöbern) ================= */
+const WAREN_ABT = {};   // Abteilung → Waren in Katalogreihenfolge
+for (const e of KATALOG) (WAREN_ABT[e.kat] = WAREN_ABT[e.kat] || []).push(e);
+const offenNach = key => S.items.find(i => !i.done && i.key === key);
+
+function kachelnHTML(l, mitZahl) {
+  const offen = S.items.filter(i => !i.done);
+  return l.order.filter(a => WAREN_ABT[a]).map(a => {
+    const n = mitZahl ? offen.filter(i => i.kat === a).length : 0;
+    return `<button class="kachel" data-kachel="${a}">${n ? `<span class="drauf">${n}</span>` : ''}<span class="ico">${ABT[a].ico}</span><span class="n">${esc(ABT[a].name)}</span><span class="z">${WAREN_ABT[a].length} Waren</span></button>`;
+  }).join('');
+}
+
+let wAnsicht = {art: 'start'};   // start (Kacheln) · abt (Waren einer Abteilung) · sorten (Sorten einer Ware)
+function warenOeffnen(ansicht) {
+  $('#eingabe').blur();
+  wAnsicht = ansicht;
+  warenZeichnen();
+  if (!offenesBlatt || offenesBlatt.id !== 'blattWaren') blattAuf('#blattWaren');
+  $('#blattWaren').scrollTop = 0;
+}
+function wChip(e, klasse) {
+  const it = offenNach(e.key);
+  const anz = it ? (it.anz && it.anz !== 1 ? String(it.anz).replace('.', ',') + '×' : '✓') : '';
+  return `<button class="chip ${klasse}${it ? ' drauf' : ''}" data-wkey="${esc(e.key)}">${esc(e.name)}${anz ? `<span class="anz">${anz}</span>` : ''}</button>`;
+}
+function warenZeichnen() {
+  const l = laden_(), v = wAnsicht;
+  $('#wZurueck').hidden = v.art === 'start';
+  if (v.art === 'start') {
+    $('#wTitel').textContent = 'Alle Waren';
+    $('#wUnter').textContent = `${KATALOG.length} Waren, die Abteilungen in der Reihenfolge deines Laufwegs im ${l.name}.`;
+    $('#wInhalt').innerHTML = `<div class="kacheln">${kachelnHTML(l, true)}</div>`;
+    return;
+  }
+  if (v.art === 'abt') {
+    $('#wTitel').textContent = `${ABT[v.abt].ico} ${ABT[v.abt].name}`;
+    $('#wUnter').textContent = 'Antippen = auf die Liste, nochmal antippen = eins mehr. Fett ist der Oberbegriff, dahinter folgen seine Sorten.';
+    let html = '', einzel = [];
+    const einzelRaus = () => { if (einzel.length) { html += `<div class="wgruppe">${einzel.map(e => wChip(e, '')).join('')}</div>`; einzel = []; } };
+    for (const e of WAREN_ABT[v.abt] || []) {
+      if (e.ober) continue;
+      if (e.sorten) { einzelRaus(); html += `<div class="wgruppe">${wChip(e, 'ober')}${e.sorten.map(k => wChip(NACH_KEY.get(k), 'sorte')).join('')}</div>`; }
+      else einzel.push(e);
+    }
+    einzelRaus();
+    $('#wInhalt').innerHTML = html;
+    return;
+  }
+  const o = NACH_KEY.get(v.key);
+  $('#wTitel').textContent = `${o.name} – welche Sorte?`;
+  $('#wUnter').textContent = `Oder einfach „${o.name}“ nehmen. Antippen = auf die Liste.`;
+  $('#wInhalt').innerHTML = `<div class="wgruppe">${wChip(o, 'ober')}${o.sorten.map(k => wChip(NACH_KEY.get(k), 'sorte')).join('')}</div>`;
+}
+$('#wInhalt').addEventListener('click', e => {
+  const k = e.target.closest('[data-kachel]');
+  if (k) { wAnsicht = {art: 'abt', abt: k.dataset.kachel}; warenZeichnen(); $('#blattWaren').scrollTop = 0; return; }
+  const c = e.target.closest('[data-wkey]'); if (!c) return;
+  const w = NACH_KEY.get(c.dataset.wkey); if (!w) return;
+  const vorher = JSON.stringify(S.items);
+  const it = hinzufuegen(w.name, true, w);
+  render(); warenZeichnen(); vibriere(10);
+  toast(it.anz && it.anz > 1 ? `${w.name}: jetzt ${it.anz}×` : `${w.name} steht auf der Liste`, () => {
+    S.items = JSON.parse(vorher); speichern(); render();
+    if (offenesBlatt && offenesBlatt.id === 'blattWaren') warenZeichnen();
+  });
+});
+$('#wZurueck').addEventListener('click', () => {
+  const v = wAnsicht;
+  wAnsicht = v.art === 'sorten' ? {art: 'abt', abt: NACH_KEY.get(v.key).kat} : {art: 'start'};
+  warenZeichnen(); $('#blattWaren').scrollTop = 0;
+});
+$('#wFertig').addEventListener('click', blattZu);
+$('#btnWaren').addEventListener('click', () => warenOeffnen({art: 'start'}));
 
 /* ================= Eingabe ================= */
 const ein = $('#eingabe');
@@ -438,29 +725,72 @@ $('#form').addEventListener('submit', e => { e.preventDefault(); if (ein.value.t
 ein.addEventListener('input', chipsZeigen);
 ein.addEventListener('focus', chipsZeigen);
 ein.addEventListener('blur', () => setTimeout(chipsZeigen, 150));
-$('#chips').addEventListener('pointerdown', e => { if (e.target.closest('.chip')) e.preventDefault(); });
-$('#chips').addEventListener('click', e => {
+/* Vorschläge: Antippen = hinzufügen, lange drücken auf einen Oberbegriff (▾) = Sorten zeigen */
+const chipsBox = $('#chips');
+let chipDruck = null, chipLang = false;
+const chipDruckWeg = () => { if (chipDruck) { clearTimeout(chipDruck.t); chipDruck = null; } };
+chipsBox.addEventListener('pointerdown', e => {
+  const c = e.target.closest('.chip'); if (!c) return;
+  e.preventDefault();                 // Tastatur bleibt offen
+  chipLang = false; chipDruckWeg();
+  if (!c.dataset.ober) return;
+  chipDruck = {x: e.clientX, y: e.clientY, t: setTimeout(() => {
+    chipDruck = null; chipLang = true; vibriere(15); warenOeffnen({art: 'sorten', key: c.dataset.ober});
+  }, 450)};
+});
+chipsBox.addEventListener('pointermove', e => { if (chipDruck && Math.hypot(e.clientX - chipDruck.x, e.clientY - chipDruck.y) > 10) chipDruckWeg(); });
+['pointerup', 'pointercancel', 'pointerleave'].forEach(t => chipsBox.addEventListener(t, chipDruckWeg));
+chipsBox.addEventListener('contextmenu', e => e.preventDefault());
+chipsBox.addEventListener('click', e => {
+  if (chipLang) { chipLang = false; return; }
+  const a = e.target.closest('[data-akt]'); if (a) { aktion(a.dataset.akt); return; }
   const c = e.target.closest('[data-chip]'); if (!c) return;
   hinzufuegen(c.dataset.chip); ein.value = ''; chipsZeigen();
 });
 document.querySelector('.eingabe .add').addEventListener('pointerdown', e => e.preventDefault());
 
-/* Liste: Antippen = abhaken, Preis antippen oder lange drücken = bearbeiten */
-let druck = null, langGedrueckt = false;
+/* Liste: Antippen oder nach rechts wischen = abhaken, Preis antippen oder lange drücken = bearbeiten */
+let geste = null, klickWeg = false;
 const liste = $('#liste');
 liste.addEventListener('pointerdown', e => {
   const li = e.target.closest('li.zeile'); if (!li || e.target.closest('.preis')) return;
-  langGedrueckt = false;
-  druck = {x: e.clientX, y: e.clientY, t: setTimeout(() => { langGedrueckt = true; navigator.vibrate && navigator.vibrate(15); oeffneEintrag(li.dataset.id); }, 480)};
+  klickWeg = false;
+  geste = {li, x: e.clientX, y: e.clientY, dx: 0, wisch: false,
+    t: setTimeout(() => { if (!geste || geste.wisch) return; klickWeg = true; vibriere(15); oeffneEintrag(li.dataset.id); geste = null; }, 480)};
 });
-liste.addEventListener('pointermove', e => { if (druck && Math.hypot(e.clientX - druck.x, e.clientY - druck.y) > 10) { clearTimeout(druck.t); druck = null; } });
-['pointerup', 'pointercancel', 'pointerleave'].forEach(t => liste.addEventListener(t, () => { if (druck) clearTimeout(druck.t); druck = null; }));
+liste.addEventListener('pointermove', e => {
+  if (!geste) return;
+  const dx = e.clientX - geste.x, dy = e.clientY - geste.y;
+  if (!geste.wisch && Math.hypot(dx, dy) > 10) {
+    clearTimeout(geste.t);
+    if (dx > 0 && Math.abs(dx) > Math.abs(dy) * 1.3) { geste.wisch = true; geste.li.classList.add('wischt'); }
+    else { geste = null; return; }
+  }
+  if (geste.wisch) {
+    geste.dx = Math.max(0, dx);
+    geste.li.style.transform = `translateX(${geste.dx}px)`;
+    geste.li.style.setProperty('--wisch', Math.min(1, geste.dx / 90).toFixed(2));
+  }
+});
+const gesteEnde = () => {
+  if (!geste) return;
+  clearTimeout(geste.t);
+  if (geste.wisch) {
+    klickWeg = true;
+    const {li, dx} = geste;
+    li.classList.remove('wischt'); li.style.transform = ''; li.style.removeProperty('--wisch');
+    if (dx > 90) umschalten(li.dataset.id);
+  }
+  geste = null;
+};
+['pointerup', 'pointercancel'].forEach(t => liste.addEventListener(t, gesteEnde));
 liste.addEventListener('contextmenu', e => e.preventDefault());
 liste.addEventListener('click', e => {
   const p = e.target.closest('[data-preis]'); if (p) { oeffneEintrag(p.dataset.preis, true); return; }
   const a = e.target.closest('[data-akt]'); if (a) { aktion(a.dataset.akt); return; }
+  const k = e.target.closest('[data-kachel]'); if (k) { warenOeffnen({art: 'abt', abt: k.dataset.kachel}); return; }
   const li = e.target.closest('li.zeile'); if (!li) return;
-  if (langGedrueckt) { langGedrueckt = false; return; }
+  if (klickWeg) { klickWeg = false; return; }
   umschalten(li.dataset.id);
 });
 $('#laeden').addEventListener('click', e => {
@@ -471,7 +801,7 @@ $('#laeden').addEventListener('click', e => {
 
 /* ================= Blätter ================= */
 let offenesBlatt = null;
-function blattAuf(id) { blattZu(); offenesBlatt = $(id); offenesBlatt.classList.add('auf'); $('#schleier').classList.add('auf'); }
+function blattAuf(id) { blattZu(); $('#toast').classList.remove('auf'); offenesBlatt = $(id); offenesBlatt.classList.add('auf'); $('#schleier').classList.add('auf'); }
 function blattZu() { if (offenesBlatt) offenesBlatt.classList.remove('auf'); offenesBlatt = null; $('#schleier').classList.remove('auf'); }
 $('#schleier').addEventListener('click', () => { if (offenesBlatt && offenesBlatt.id === 'blattWeg') render(); blattZu(); });
 
@@ -550,11 +880,14 @@ $('#blattMenue').addEventListener('click', e => { const b = e.target.closest('[d
 
 function aktion(a) {
   if (a === 'laufweg') { wegOeffnen(); return; }
+  if (a === 'waren') { warenOeffnen({art: 'start'}); return; }
   if (a === 'teilen') { teilen(); return; }
+  if (a === 'wagenklapp') { wagenAuf = !wagenAuf; render(); return; }
   if (a === 'wagenleeren') {
     const weg = S.items.filter(i => i.done); if (!weg.length) { blattZu(); toast('Nichts abgehakt'); return; }
+    const m = tourAbschliessen();
     S.items = S.items.filter(i => !i.done); speichern(); blattZu(); render();
-    toast(`${weg.length} entfernt`, () => { S.items.push(...weg); speichern(); render(); });
+    toast(`${weg.length} entfernt${m ? ' · ' + m : ''}`, () => { S.items.push(...weg); speichern(); render(); });
     return;
   }
   if (a === 'alles') {
@@ -608,9 +941,20 @@ function wegOeffnen() {
   const l = laden_();
   $('#wegTitel').textContent = `Laufweg ${l.name}`;
   $('#wegLadenWeg').style.display = S.laeden.length > 1 ? '' : 'none';
+  $('#wegLernen').checked = l.lernen !== false;
+  wegStatus();
   wegZeichnen();
   blattAuf('#blattWeg');
 }
+function wegStatus() {
+  const l = laden_();
+  $('#wegStatus').textContent = l.lernen === false
+    ? 'Ausgeschaltet – die Reihenfolge ändert sich nur, wenn du selbst ziehst.'
+    : l.touren
+      ? `Aus ${l.touren} ${l.touren === 1 ? 'Einkauf' : 'Einkäufen'} gelernt. Hake im Laden einfach in der Reihenfolge ab, in der du gehst – auch die Reihenfolge innerhalb einer Abteilung passt sich an.`
+      : 'Noch nichts gelernt. Hake im Laden einfach in der Reihenfolge ab, in der du gehst – nach ein paar Einkäufen stimmt die Reihenfolge von selbst. Ein einzelnes vergessenes Abhaken bringt nichts durcheinander.';
+}
+$('#wegLernen').addEventListener('change', e => { laden_().lernen = e.target.checked; speichern(); wegStatus(); });
 function wegZeichnen() {
   const l = laden_();
   $('#wegliste').innerHTML = l.order.map((a, i) =>
@@ -657,13 +1001,15 @@ function wegZeichnen() {
     const l = laden_();
     const [a] = l.order.splice(z.start, 1);
     l.order.splice(z.ziel, 0, a);
+    if (z.ziel !== z.start) LERNEN.vergiss(l);   // eigene Reihenfolge ist neuer Ausgangspunkt
     speichern(); z = null; wegZeichnen();
   };
   ul.addEventListener('pointerup', ende);
   ul.addEventListener('pointercancel', ende);
 })();
 $('#wegReset').addEventListener('click', () => {
-  const l = laden_(); l.order = [...LAUFWEG[l.vorlage || 'lidl']]; speichern(); wegZeichnen(); toast('Standard-Laufweg wiederhergestellt');
+  const l = laden_(); l.order = [...LAUFWEG[l.vorlage || 'lidl']]; LERNEN.vergiss(l, true);
+  speichern(); wegZeichnen(); wegStatus(); toast('Standard-Laufweg wiederhergestellt, Gelerntes gelöscht');
 });
 $('#wegFertig').addEventListener('click', () => { blattZu(); render(); });
 $('#wegLadenWeg').addEventListener('click', () => {
@@ -671,6 +1017,103 @@ $('#wegLadenWeg').addEventListener('click', () => {
   if (S.laeden.length < 2 || !confirm(`${l.name} mit Laufweg und gemerkten Preisen löschen?`)) return;
   S.laeden = S.laeden.filter(x => x !== l); delete S.preise[l.id]; S.ladenId = S.laeden[0].id;
   speichern(); blattZu(); render();
+});
+
+/* ================= Spracheingabe ================= */
+const Erkenner = window.SpeechRecognition || window.webkitSpeechRecognition;
+let erkenner = null;
+if (!Erkenner) $('#btnMic').hidden = true;
+$('#btnMic').addEventListener('pointerdown', e => e.preventDefault());
+$('#btnMic').addEventListener('click', () => {
+  if (erkenner) { erkenner.stop(); return; }
+  const r = new Erkenner();
+  r.lang = 'de-DE'; r.interimResults = true; r.continuous = false; r.maxAlternatives = 1;
+  let text = '', fehler = '';
+  erkenner = r;
+  $('#form').classList.add('hoert');
+  ein.value = ''; ein.placeholder = 'Ich höre zu … z. B. „Milch, zwei Gurken und Klopapier“';
+  $('#chips').innerHTML = ''; $('#zuordnung').textContent = '';
+  vibriere(15);
+  r.onresult = e => { text = [...e.results].map(x => x[0].transcript).join(' '); ein.value = text; };
+  r.onerror = e => { fehler = e.error; };
+  r.onend = () => {
+    erkenner = null;
+    $('#form').classList.remove('hoert');
+    ein.placeholder = 'Was brauchst du?';
+    if (text.trim()) { ein.value = ''; sprachEintrag(text); return; }
+    ein.value = '';
+    const MELDUNG = {
+      'not-allowed': 'Mikrofon nicht erlaubt – bitte in Chrome bei dieser Seite freigeben',
+      'service-not-allowed': 'Spracheingabe ist auf diesem Gerät nicht erlaubt',
+      'network': 'Die Spracheingabe braucht eine Internetverbindung',
+      'audio-capture': 'Kein Mikrofon gefunden',
+    };
+    toast(MELDUNG[fehler] || 'Ich habe nichts verstanden – noch einmal?');
+    chipsZeigen();
+  };
+  try { r.start(); } catch (_) { erkenner = null; $('#form').classList.remove('hoert'); }
+});
+function sprachEintrag(text) {
+  const teile = zerlegeSprache(text);
+  if (!teile.length) { toast('Ich habe nichts verstanden – noch einmal?'); return; }
+  const vorher = JSON.stringify(S.items);
+  const namen = [];
+  for (const t of teile) { const it = hinzufuegen(t, true); if (it && !namen.includes(it.name)) namen.push(it.name); }
+  render();
+  const neu = S.items.filter(i => !JSON.parse(vorher).some(v => v.id === i.id));
+  if (neu.length) { const li = document.querySelector(`li[data-id="${neu[0].id}"]`); if (li) li.scrollIntoView({block: 'nearest', behavior: 'smooth'}); }
+  neu.forEach(i => { const li = document.querySelector(`li[data-id="${i.id}"]`); if (li) li.classList.add('neu'); });
+  toast(`${namen.length} hinzugefügt: ${namen.join(', ')}`, () => { S.items = JSON.parse(vorher); speichern(); render(); });
+}
+
+/* ================= Einkaufsmodus ================= */
+let wachSperre = null;
+async function wachHalten() {
+  try {
+    if (S.einkauf && 'wakeLock' in navigator && document.visibilityState === 'visible' && !wachSperre) {
+      wachSperre = await navigator.wakeLock.request('screen');
+      wachSperre.addEventListener('release', () => { wachSperre = null; });
+    }
+  } catch (_) { wachSperre = null; }
+}
+function wachFrei() { try { if (wachSperre) wachSperre.release(); } catch (_) {} wachSperre = null; }
+function einkaufStarten() {
+  S.einkauf = {start: Date.now()}; wagenAuf = false;
+  speichern(); ein.blur(); render(); window.scrollTo({top: 0, behavior: 'smooth'});
+  wachHalten();
+  vibriere(20);
+  toast('Einkaufsmodus: Bildschirm bleibt an · Antippen oder nach rechts wischen');
+}
+function einkaufBeenden() {
+  S.einkauf = null; wachFrei(); speichern(); render();
+}
+function fertigZeigen() {
+  const offen = S.items.filter(i => !i.done), fertig = S.items.filter(i => i.done);
+  let w = 0, schaetz = false;
+  for (const i of fertig) { const p = preisVon(i); if (p) { w += p.p; if (!p.eigen) schaetz = true; } }
+  const min = S.einkauf ? Math.max(1, Math.round((Date.now() - S.einkauf.start) / 60000)) : null;
+  $('#fGross').textContent = offen.length ? '🧺' : '🎉';
+  $('#fTitel').textContent = offen.length ? `${fertig.length} von ${S.items.length} im Wagen` : 'Alles im Wagen!';
+  $('#fInfo').innerHTML = `${fertig.length} ${fertig.length === 1 ? 'Ware' : 'Waren'} · ${schaetz ? '≈ ' : ''}${euro(w)}${min ? ` · ${min} min` : ''}`
+    + (offen.length ? `<br>${offen.length} ${offen.length === 1 ? 'Ware bleibt' : 'Waren bleiben'} für das nächste Mal auf der Liste.` : '')
+    + (laden_().lernen !== false ? '<br>Beim Abschließen lernt die App deinen Laufweg aus diesem Einkauf.' : '');
+  $('#fAbschliessen').disabled = !fertig.length;
+  blattAuf('#blattFertig');
+}
+$('#btnEinkauf').addEventListener('click', () => { if (S.einkauf) fertigZeigen(); else einkaufStarten(); });
+$('#btnPlusWare').addEventListener('click', () => { document.body.classList.add('eingabe-auf'); ein.focus(); });
+ein.addEventListener('blur', () => setTimeout(() => { if (!ein.value && !erkenner && document.activeElement !== ein) document.body.classList.remove('eingabe-auf'); }, 250));
+$('#fWeiter').addEventListener('click', blattZu);
+$('#fNurBeenden').addEventListener('click', () => { blattZu(); einkaufBeenden(); });
+$('#fAbschliessen').addEventListener('click', () => {
+  const weg = S.items.filter(i => i.done);
+  const m = tourAbschliessen();
+  S.items = S.items.filter(i => !i.done);
+  blattZu(); einkaufBeenden();
+  toast(m || 'Einkauf abgeschlossen', () => { S.items.push(...weg); speichern(); render(); });
+});
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') { wachHalten(); tourPruefen(); }
 });
 
 /* Toast mit Rückgängig */
@@ -687,10 +1130,15 @@ $('#toastKnopf').addEventListener('click', () => { if (toastRueck) toastRueck();
 /* Kopfhöhe für klebende Abteilungsköpfe */
 const kopfHoehe = () => document.documentElement.style.setProperty('--kopf', $('#kopf').offsetHeight + 'px');
 new ResizeObserver(kopfHoehe).observe($('#kopf'));
+/* Fußhöhe: die Liste endet immer über Eingabe und Vorschlagsfläche */
+const fuss = document.querySelector('footer');
+new ResizeObserver(() => document.documentElement.style.setProperty('--fuss', fuss.offsetHeight + 'px')).observe(fuss);
 
 render();
+tourPruefen();
+wachHalten();
 if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => {});
-window.__lz = {S: () => S, hinzufuegen, zerlege, preisVon};
+window.__lz = {S: () => S, hinzufuegen, zerlege, preisVon, sprachEintrag, umschalten, tourAbschliessen, speichern, render};
 </script>
 </body>
 </html>
