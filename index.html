@@ -10,48 +10,95 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <style>
 :root{
-  --bg:#f3f1ea; --karte:#fff; --tinte:#1d231f; --leise:#6b736d; --linie:#e4e1d8;
-  --gruen:#1e7f4f; --gruen-hell:#e3f1e8; --gruen-tinte:#fff; --erledigt:#a2a8a3;
-  --warn:#b4541c; --schatten:0 1px 2px rgba(0,0,0,.06),0 4px 14px rgba(0,0,0,.05);
+  --akzent-h:#1e7f4f; --akzent-d:#4cc38a;           /* Farbe der offenen Liste, setzt farbeSetzen() */
+  --bg:#f2f4f3; --karte:#fff; --tinte:#17201b; --leise:#626c66; --linie:#e0e5e2;
+  --gruen:var(--akzent-h); --gruen-hell:color-mix(in srgb,var(--gruen) 12%,var(--karte)); --gruen-tinte:#fff; --erledigt:#939b96;
+  --kopfb:var(--akzent-h);
+  --warn:#b4541c; --schatten:0 1px 2px rgba(0,0,0,.05),0 3px 12px rgba(0,0,0,.05);
   --kopf:112px;
 }
 @media (prefers-color-scheme:dark){:root{
-  --bg:#0f1311; --karte:#1a1f1c; --tinte:#e8ece9; --leise:#94a199; --linie:#2a312d;
-  --gruen:#4cc38a; --gruen-hell:#1d3126; --gruen-tinte:#06200f; --erledigt:#5e6862;
+  --bg:#0f1211; --karte:#1a1e1c; --tinte:#e8ece9; --leise:#98a29c; --linie:#2b312e;
+  --gruen:var(--akzent-d); --gruen-tinte:#0c120f; --erledigt:#6a736d;
+  --kopfb:color-mix(in srgb,var(--akzent-h) 72%,#000);
   --warn:#f0a070; --schatten:none;
 }}
+[hidden]{display:none!important}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--tinte);font:16px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
 input,select{font:inherit;color:inherit}
 
-/* Kopf */
-header{position:sticky;top:0;z-index:20;background:var(--bg);padding:calc(env(safe-area-inset-top) + 10px) 16px 8px}
-.kopfzeile{display:flex;align-items:center;gap:10px}
-h1{font-size:22px;margin:0;letter-spacing:-.01em;flex:1;display:flex;align-items:center;gap:8px}
-h1 .logo{width:28px;height:28px;border-radius:8px;background:var(--gruen);display:grid;place-items:center}
-h1 .logo svg{width:18px;height:18px}
-.rund{width:42px;height:42px;border-radius:50%;display:grid;place-items:center}
-.rund:active{background:var(--linie)}
-.laeden{display:flex;gap:6px;margin-top:10px;overflow-x:auto;scrollbar-width:none}
+/* Kopf in der Farbe der offenen Liste */
+header{position:sticky;top:0;z-index:20;background:var(--kopfb);color:#fff;padding:calc(env(safe-area-inset-top) + 8px) 8px 12px;border-radius:0 0 22px 22px}
+.kopfzeile{display:flex;align-items:center;gap:2px}
+.titel{flex:1;min-width:0;display:flex;align-items:center;gap:8px;min-height:46px;padding:0 6px;text-align:left;border-radius:12px}
+.titel h1{font-size:21px;line-height:1.2;margin:0;letter-spacing:-.01em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rund{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;flex:none}
+.rund:active,.titel:active{background:rgba(128,128,128,.25)}
+.kopfreihe{display:flex;align-items:center;gap:8px;margin-top:6px;padding:0 8px}
+.laeden{flex:1;min-width:0;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
 .laeden::-webkit-scrollbar{display:none}
-.laden{flex:none;padding:8px 16px;border-radius:999px;background:var(--karte);border:1px solid var(--linie);font-weight:600;font-size:15px}
-.laden.an{background:var(--gruen);border-color:var(--gruen);color:var(--gruen-tinte)}
-.laden.neu{color:var(--leise);font-weight:500}
+.laden{flex:none;min-height:36px;padding:0 14px;border-radius:999px;background:rgba(255,255,255,.17);color:#fff;font-weight:600;font-size:15px}
+.laden.an{background:#fff;color:var(--akzent-h)}
+.laden.neu{background:none;font-weight:500;padding:0 8px}
+button:focus-visible{outline:3px solid var(--gruen);outline-offset:2px}
+header button:focus-visible{outline-color:#fff}
+
+/* Seitenleiste mit allen Listen */
+.leiste{position:fixed;top:0;bottom:0;left:0;z-index:70;width:min(320px,86vw);display:flex;flex-direction:column;background:var(--karte);padding:calc(env(safe-area-inset-top) + 14px) 0 calc(env(safe-area-inset-bottom) + 12px);transform:translateX(-102%);visibility:hidden;transition:transform .24s ease,visibility 0s .24s;box-shadow:0 0 40px rgba(0,0,0,.18)}
+.leiste.auf{transform:none;visibility:visible;transition:transform .24s ease}
+.leiste h2{font-size:22px;margin:0;padding:4px 20px 12px}
+.leiste .rollt{flex:1;overflow-y:auto;padding:0 10px}
+.lz{display:flex;align-items:center;border-radius:16px;margin-bottom:4px}
+.lz.an{background:color-mix(in srgb,var(--f) 14%,var(--karte))}
+.lz .wahl{flex:1;min-width:0;display:flex;align-items:center;gap:12px;padding:10px 4px 10px 10px;min-height:64px;text-align:left}
+.lz .bild{flex:none;width:44px;height:44px;border-radius:13px;background:color-mix(in srgb,var(--f) 20%,var(--karte));display:grid;place-items:center;font-size:22px}
+.lz.an .bild{background:var(--f)}
+.lz .n{display:block;font-weight:650;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lz .u{display:block;font-size:13px;color:var(--leise)}
+.lz .t{min-width:0;flex:1}
+.lz .rund{color:var(--leise)}
+.leiste .unten{padding:12px 16px 0;display:grid;gap:8px;border-top:1px solid var(--linie)}
+.leiste .unten .knopf{flex:none;width:100%}
+
+/* Liste anlegen/bearbeiten */
+.wahlreihe{display:flex;flex-wrap:wrap;gap:8px}
+.wahlreihe button{width:46px;height:46px;border-radius:13px;font-size:22px;background:var(--bg);border:2px solid transparent;display:grid;place-items:center}
+.wahlreihe button[aria-pressed=true]{border-color:var(--tinte)}
+.wahlreihe.farben button{border-radius:50%;width:42px;height:42px;background:var(--f);color:#fff}
+.wahlreihe.farben button[aria-pressed=true]{box-shadow:inset 0 0 0 3px var(--karte)}
+
+/* Bild einlesen */
+#bVorschau{display:flex;gap:8px;overflow-x:auto;margin:0 0 12px}
+#bVorschau img{height:120px;border-radius:10px;border:1px solid var(--linie);flex:none}
+#bListe{border-radius:0;box-shadow:none;background:none}
+#bListe li{display:flex;align-items:center;gap:10px;min-height:52px;border-top:1px solid var(--linie)}
+#bListe li.trenn{min-height:0;padding:14px 0 6px;font-size:13px;color:var(--leise)}
+#bListe input[type=checkbox]{width:24px;height:24px;flex:none;accent-color:var(--gruen);margin:0 2px}
+#bListe input[type=text]{flex:1;min-width:0;height:44px;border:0;border-radius:8px;background:none;font-size:17px;font-weight:600;padding:0 6px;outline:none}
+#bListe input[type=text]:focus{background:var(--bg)}
+#bListe li.aus input[type=text]{color:var(--leise);font-weight:400}
+#bListe .ico{font-size:20px;width:28px;text-align:center}
+.bfuss{position:sticky;bottom:calc(-18px - env(safe-area-inset-bottom));background:var(--karte);padding:12px 0 calc(env(safe-area-inset-bottom) + 18px);margin-bottom:calc(-18px - env(safe-area-inset-bottom))}
+.umschalter{display:flex;background:var(--bg);border-radius:12px;padding:4px;margin-bottom:10px}
+.umschalter button{flex:1;min-width:0;height:40px;padding:0 8px;border-radius:9px;font-weight:600;font-size:15px;color:var(--leise);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.umschalter button[aria-pressed=true]{background:var(--karte);color:var(--tinte);box-shadow:var(--schatten)}
+.umschalter+.knopf,.bfuss .knopf{width:100%}
 
 /* Liste */
 main{padding:4px 12px calc(var(--fuss,220px) + 24px)}
 li.zeile{scroll-margin-top:calc(var(--kopf) + 36px);scroll-margin-bottom:calc(var(--fuss,220px) + 12px)}
 .abt{margin-top:14px}
-.abt-kopf{position:sticky;top:var(--kopf);z-index:5;display:flex;align-items:center;gap:8px;padding:6px 6px;background:var(--bg);font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--leise)}
+.abt-kopf{position:sticky;top:var(--kopf);z-index:5;display:flex;align-items:center;gap:8px;padding:6px 6px;background:var(--bg);font-size:15px;font-weight:700;color:var(--tinte)}
 .abt-kopf .nr{width:22px;height:22px;border-radius:50%;background:var(--gruen-hell);color:var(--gruen);display:grid;place-items:center;font-size:12px;letter-spacing:0}
 .abt-kopf .ico{font-size:16px;letter-spacing:0}
 .abt-kopf .zahl{margin-left:auto;font-weight:600;letter-spacing:0;text-transform:none}
-ul{list-style:none;margin:0;padding:0;background:var(--karte);border-radius:14px;box-shadow:var(--schatten);overflow:hidden}
+ul{list-style:none;margin:0;padding:0;background:var(--karte);border-radius:18px;box-shadow:var(--schatten);overflow:hidden}
 li.zeile{display:flex;align-items:center;gap:12px;min-height:56px;padding:8px 8px 8px 14px;border-top:1px solid var(--linie);user-select:none;-webkit-user-select:none;touch-action:pan-y;transition:opacity .25s,transform .25s}
 li.zeile:first-child{border-top:0}
 li.zeile:active{background:var(--gruen-hell)}
-.haken{flex:none;width:24px;height:24px;border-radius:50%;border:2px solid var(--linie);display:grid;place-items:center;transition:.2s}
+.haken{flex:none;width:24px;height:24px;border-radius:50%;border:2px solid var(--erledigt);display:grid;place-items:center;transition:.2s}
 .haken svg{width:14px;height:14px;opacity:0;transition:.2s}
 .txt{flex:1;min-width:0}
 .name{font-size:17px;font-weight:600;position:relative;display:inline;word-break:break-word}
@@ -60,7 +107,7 @@ li.zeile:active{background:var(--gruen-hell)}
 .menge{display:inline-block;margin-right:6px;padding:0 7px;border-radius:6px;background:var(--gruen-hell);color:var(--gruen);font-weight:700;font-size:13px}
 .preis{flex:none;min-width:64px;padding:8px 8px;border-radius:10px;text-align:right;font-size:14px;color:var(--leise);font-variant-numeric:tabular-nums}
 .preis.eigen{color:var(--tinte);font-weight:600}
-.preis.ohne{opacity:.6}
+.preis.ohne{opacity:.75}
 .preis:active{background:var(--linie)}
 li.abgehakt .haken{background:var(--gruen);border-color:var(--gruen)}
 li.abgehakt .haken svg{opacity:1}
@@ -111,7 +158,8 @@ footer{position:fixed;left:0;right:0;bottom:0;z-index:30;background:linear-gradi
 .kachel .drauf{position:absolute;top:6px;right:6px;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:var(--gruen);color:var(--gruen-tinte);font-size:12px;font-weight:800;display:grid;place-items:center}
 .leer.klein{margin:22px 18px 16px}
 .leer.klein b{margin-top:0}
-.leer .unterzeile{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--leise);margin:22px 0 8px;text-align:left;padding:0 4px}
+.leer .knopf{margin-top:16px;padding:0 20px;flex:none}
+.leer .unterzeile{font-size:15px;font-weight:700;color:var(--tinte);margin:22px 0 8px;text-align:left;padding:0 4px}
 
 /* Warenblatt */
 #blattWaren{height:88vh;padding-top:0}
@@ -130,12 +178,15 @@ footer{position:fixed;left:0;right:0;bottom:0;z-index:30;background:linear-gradi
 .chip .anz{min-width:20px;height:20px;padding:0 5px;margin-right:-4px;border-radius:10px;background:var(--gruen);color:var(--gruen-tinte);font-size:12px;font-weight:800;display:grid;place-items:center}
 .zuordnung{font-size:13px;color:var(--leise);padding:0 8px 6px;min-height:0}
 .zuordnung:empty{display:none}
-.eingabe{display:flex;gap:8px}
-.eingabe input{flex:1;min-width:0;height:54px;border-radius:16px;border:1.5px solid var(--linie);background:var(--karte);padding:0 16px;font-size:17px;outline:none;box-shadow:var(--schatten)}
-.eingabe input:focus{border-color:var(--gruen)}
-.eingabe .add{flex:none;width:54px;height:54px;border-radius:16px;background:var(--gruen);color:var(--gruen-tinte);display:grid;place-items:center;box-shadow:var(--schatten)}
-.eingabe .add svg{width:26px;height:26px}
-.eingabe .add:active{transform:scale(.95)}
+/* Eingabe: leer = Bild und Mikrofon, mit Text = Plus */
+.eingabe{display:flex;align-items:center;height:58px;border-radius:20px;border:1.5px solid var(--linie);background:var(--karte);box-shadow:var(--schatten);padding:0 5px 0 0}
+.eingabe:focus-within{border-color:var(--gruen)}
+.eingabe input{flex:1;min-width:0;height:100%;border:0;background:none;padding:0 8px 0 18px;font-size:17px;outline:none}
+.eingabe button{flex:none;width:46px;height:46px;border-radius:15px;display:grid;place-items:center;color:var(--gruen)}
+.eingabe button svg{width:25px;height:25px}
+.eingabe button:active{background:var(--gruen-hell)}
+.eingabe .add{background:var(--gruen);color:var(--gruen-tinte)}
+.eingabe:not(.text) .add,.eingabe.text:not(.hoert) .mic,.eingabe.text .ausbild,.eingabe.hoert .ausbild,.eingabe.hoert .add{display:none}
 
 /* Blätter (Bottom-Sheets) */
 .schleier{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.35);opacity:0;pointer-events:none;transition:opacity .2s}
@@ -146,7 +197,7 @@ footer{position:fixed;left:0;right:0;bottom:0;z-index:30;background:linear-gradi
 .blatt h2{font-size:20px;margin:0 0 4px}
 .blatt .unter{color:var(--leise);font-size:14px;margin:0 0 14px}
 .feld{display:block;margin:14px 0}
-.feld>span{display:block;font-size:13px;font-weight:700;color:var(--leise);margin-bottom:6px;text-transform:uppercase;letter-spacing:.04em}
+.feld>span{display:block;font-size:14px;font-weight:650;color:var(--leise);margin-bottom:6px}
 .feld input,.feld select{width:100%;height:50px;border-radius:12px;border:1.5px solid var(--linie);background:var(--bg);padding:0 14px;font-size:17px;outline:none}
 .feld input:focus,.feld select:focus{border-color:var(--gruen)}
 .reihe{display:flex;gap:10px;align-items:center}
@@ -182,19 +233,15 @@ footer{position:fixed;left:0;right:0;bottom:0;z-index:30;background:linear-gradi
 #wegStatus{margin:0 2px 14px}
 
 /* Spracheingabe */
-.eingabe .mic{flex:none;width:54px;height:54px;border-radius:16px;background:var(--karte);border:1.5px solid var(--linie);display:grid;place-items:center;color:var(--gruen);box-shadow:var(--schatten)}
-.eingabe .mic svg{width:24px;height:24px}
-#form.hoert .mic{background:#d9443a;border-color:#d9443a;color:#fff;animation:puls 1.2s infinite}
-#form.hoert input{border-color:#d9443a}
+#form.hoert .mic{background:#d9443a;color:#fff;animation:puls 1.2s infinite}
+#form.hoert{border-color:#d9443a}
 @keyframes puls{0%{box-shadow:0 0 0 0 rgba(217,68,58,.55)}100%{box-shadow:0 0 0 16px rgba(217,68,58,0)}}
 
 /* Wischen zum Abhaken */
-li.zeile.wischt{transition:none;background:rgba(30,127,79,calc(var(--wisch,0) * .3))}
+li.zeile.wischt{transition:none;background:color-mix(in srgb,var(--gruen) calc(var(--wisch,0) * 30%),var(--karte))}
 
 /* Einkaufsmodus */
-.los{flex:none;height:38px;padding:0 14px;border-radius:999px;background:var(--gruen-hell);color:var(--gruen);font-weight:700;font-size:15px}
-.los[hidden]{display:none}
-body.einkauf .los{background:var(--gruen);color:var(--gruen-tinte)}
+.los{flex:none;height:40px;padding:0 14px;border-radius:999px;background:#fff;color:var(--akzent-h);font-weight:700;font-size:15px;white-space:nowrap}
 body.einkauf li.zeile{min-height:70px;gap:14px}
 body.einkauf .name{font-size:20px}
 body.einkauf .haken{width:32px;height:32px}
@@ -206,7 +253,7 @@ body.einkauf:not(.eingabe-auf) #form{display:none}
 .abt.jetzt .abt-kopf{color:var(--gruen)}
 .abt.jetzt .abt-kopf .nr{background:var(--gruen);color:var(--gruen-tinte)}
 .abt.jetzt ul{box-shadow:0 0 0 2px var(--gruen),var(--schatten)}
-.abt-kopf .marke{font-size:11px;padding:2px 7px;border-radius:6px;background:var(--gruen);color:var(--gruen-tinte);letter-spacing:.03em}
+.abt-kopf .marke{font-size:11px;padding:2px 7px;border-radius:6px;background:var(--gruen);color:var(--gruen-tinte);}
 .wagen .abt-kopf.klapp{cursor:pointer}
 #fortschritt{display:none;padding-bottom:10px}
 body.einkauf #fortschritt{display:block}
@@ -226,19 +273,42 @@ body.einkauf.eingabe-auf #fortschritt{padding-bottom:10px}
 .toast{position:fixed;left:0;right:0;margin:0 auto;width:fit-content;bottom:calc(env(safe-area-inset-bottom) + 150px);z-index:80;transform:translateY(20px);opacity:0;pointer-events:none;transition:.2s;background:#222a25;color:#fff;border-radius:12px;padding:10px 10px 10px 16px;display:flex;gap:14px;align-items:center;font-size:15px;max-width:calc(100% - 32px);box-shadow:0 6px 20px rgba(0,0,0,.25)}
 .toast.auf{opacity:1;transform:none;pointer-events:auto}
 .toast button{color:#7fe0ad;font-weight:800;padding:6px 8px}
+
+/* Breiter Bildschirm: Listen stehen dauerhaft links */
+@media (min-width:900px){
+  .leiste{transform:none;visibility:visible;width:300px;box-shadow:none;border-right:1px solid var(--linie);z-index:40}
+  #btnListen{display:none}
+  body{padding-left:300px}
+  footer{left:300px}
+  header{padding-left:16px}
+  main,footer>*{max-width:760px;margin-left:auto;margin-right:auto}
+}
+@media (prefers-reduced-motion:reduce){*{transition-duration:.01ms!important;animation-duration:.01ms!important}}
 </style>
 </head>
 <body>
 
 <header id="kopf">
   <div class="kopfzeile">
-    <h1><span class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h9M4 12h7M4 17h5"/><path d="m14 15 2.5 2.5L21 12"/></svg></span>Laufzettel</h1>
-    <button class="los" id="btnEinkauf" hidden>🛒 Einkaufen</button>
-    <button class="rund" id="btnWaren" aria-label="Alle Waren nach Abteilungen"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg></button>
+    <button class="rund" id="btnListen" aria-label="Meine Listen"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
+    <button class="titel" id="btnTitel" aria-label="Liste bearbeiten"><h1 id="lName"></h1></button>
+    <button class="los" id="btnEinkauf" hidden>Einkaufen</button>
     <button class="rund" id="btnMenue" aria-label="Menü"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></button>
   </div>
-  <nav class="laeden" id="laeden"></nav>
+  <div class="kopfreihe">
+    <nav class="laeden" id="laeden" aria-label="Laden"></nav>
+    <button class="rund" id="btnWaren" aria-label="Alle Waren nach Abteilungen"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg></button>
+  </div>
 </header>
+
+<aside class="leiste" id="leiste" aria-label="Meine Listen">
+  <h2>Meine Listen</h2>
+  <div class="rollt" id="listenListe"></div>
+  <div class="unten">
+    <button class="knopf haupt" id="btnNeueListe">+ Neue Liste</button>
+    <button class="knopf" id="btnNeuBild">Neue Liste aus Screenshot</button>
+  </div>
+</aside>
 
 <main id="liste"></main>
 
@@ -252,9 +322,11 @@ body.einkauf.eingabe-auf #fortschritt{padding-bottom:10px}
   <div class="zuordnung" id="zuordnung"></div>
   <form class="eingabe" id="form" autocomplete="off">
     <input id="eingabe" type="text" placeholder="Was brauchst du?" enterkeyhint="done" autocapitalize="sentences" spellcheck="false">
+    <button class="ausbild" id="btnBild" type="button" aria-label="Screenshot oder Foto einlesen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="m4 17 5-4 3.5 2.5L16 12l4.5 4"/></svg></button>
     <button class="mic" id="btnMic" type="button" aria-label="Spracheingabe"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
     <button class="add" type="submit" aria-label="Hinzufügen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
   </form>
+  <input type="file" id="bildEin" accept="image/*" multiple hidden>
 </footer>
 
 <div class="schleier" id="schleier"></div>
@@ -272,11 +344,41 @@ body.einkauf.eingabe-auf #fortschritt{padding-bottom:10px}
     </div>
   </div>
   <label class="feld"><span>Abteilung</span><select id="eAbt"></select></label>
+  <label class="feld" id="eListeFeld"><span>Liste</span><select id="eListe"></select></label>
   <label class="feld"><span id="ePreisLabel">Preis</span><input id="ePreis" type="text" inputmode="decimal" placeholder="z. B. 1,29"></label>
   <div class="hinweis" id="ePreisHinweis"></div>
   <div class="knoepfe">
     <button class="knopf rot" id="eLoeschen">Löschen</button>
     <button class="knopf haupt" id="eSpeichern">Speichern</button>
+  </div>
+</section>
+
+<!-- Liste anlegen/bearbeiten -->
+<section class="blatt" id="blattListe">
+  <div class="griffleiste"></div>
+  <h2 id="liTitel">Neue Liste</h2>
+  <label class="feld"><span>Name</span><input id="liName" type="text" maxlength="40" enterkeyhint="done"></label>
+  <label class="feld"><span>Laden</span><select id="liLaden"></select></label>
+  <div class="feld"><span>Symbol</span><div class="wahlreihe" id="liIco"></div></div>
+  <div class="feld"><span>Farbe</span><div class="wahlreihe farben" id="liFarbe"></div></div>
+  <div class="knoepfe">
+    <button class="knopf rot" id="liLoeschen">Löschen</button>
+    <button class="knopf" id="liKopie">Kopieren</button>
+    <button class="knopf haupt" id="liSpeichern">Speichern</button>
+  </div>
+</section>
+
+<!-- Bild einlesen -->
+<section class="blatt" id="blattBild">
+  <div class="griffleiste"></div>
+  <h2 id="bTitel">Bild einlesen</h2>
+  <p class="unter" id="bStatus" aria-live="polite"></p>
+  <div class="balken" id="bBalkenBox" style="margin:0 0 16px"><i id="bBalken"></i></div>
+  <div id="bVorschau"></div>
+  <ul id="bListe"></ul>
+  <div class="bfuss" id="bFuss">
+    <div class="umschalter"><button type="button" id="bHier"></button><button type="button" id="bNeu">Neue Liste</button></div>
+    <button class="knopf haupt" id="bNehmen"></button>
   </div>
 </section>
 
@@ -298,11 +400,13 @@ body.einkauf.eingabe-auf #fortschritt{padding-bottom:10px}
   <p class="unter">Was die offene Liste in jedem Laden ungefähr kostet.</p>
   <table class="vergleich" id="vergleich"></table>
   <button class="punkt" data-akt="laufweg"><span class="ico">🧭</span>Laufweg dieses Ladens anpassen</button>
+  <button class="punkt" data-akt="bild"><span class="ico">🖼️</span>Screenshot oder Foto einlesen</button>
   <button class="punkt" data-akt="teilen"><span class="ico">📤</span>Liste teilen</button>
   <button class="punkt" data-akt="wagenleeren"><span class="ico">🧺</span>Abgehakte entfernen</button>
+  <button class="punkt" data-akt="hakenweg"><span class="ico">↩️</span>Alle Haken zurücksetzen</button>
   <button class="punkt" data-akt="alles"><span class="ico">🗑️</span>Ganze Liste leeren</button>
   <button class="punkt" data-akt="laden"><span class="ico">🏪</span>Weiteren Laden anlegen</button>
-  <button class="punkt" data-akt="sichern"><span class="ico">💾</span>Daten sichern (Datei)</button>
+  <button class="punkt" data-akt="sichern"><span class="ico">💾</span>Alle Listen sichern (Datei)</button>
   <button class="punkt" data-akt="laden-datei"><span class="ico">📂</span>Sicherung einspielen</button>
   <input type="file" id="dateiEin" accept="application/json,.json" hidden>
   <p class="hinweis" style="margin-top:14px">Richtpreise (grau, mit ≈) sind grobe Durchschnittswerte. Tippe auf einen Preis und trage ein, was es im Laden wirklich kostet – die App merkt sich das je Laden (schwarz) und rechnet ab dann damit.</p>
@@ -332,17 +436,19 @@ body.einkauf.eingabe-auf #fortschritt{padding-bottom:10px}
     <p class="unter" id="fInfo"></p>
   </div>
   <div class="knoepfe senkrecht">
-    <button class="knopf haupt" id="fAbschliessen">Einkauf abschließen</button>
-    <button class="knopf" id="fWeiter">Weiter einkaufen</button>
+    <button class="knopf haupt" id="fAbschliessen">Abschließen, Abgehaktes entfernen</button>
+    <button class="knopf" id="fBehalten">Abschließen, Liste für nächstes Mal behalten</button>
+    <button class="knopf leise" id="fWeiter">Weiter einkaufen</button>
     <button class="knopf leise" id="fNurBeenden">Nur den Einkaufsmodus beenden</button>
   </div>
 </section>
 
 <div class="toast" id="toast"><span id="toastText"></span><button id="toastKnopf">Rückgängig</button></div>
 
-<script src="katalog.js?v=3"></script>
-<script src="lernen.js?v=3"></script>
-<script src="sprache.js?v=3"></script>
+<script src="katalog.js?v=4"></script>
+<script src="lernen.js?v=4"></script>
+<script src="sprache.js?v=4"></script>
+<script src="bild.js?v=4"></script>
 <script>
 'use strict';
 /* ================= Zustand ================= */
@@ -353,36 +459,64 @@ const euro = p => p.toLocaleString('de-DE', {minimumFractionDigits: 2, maximumFr
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 const ALLE_ABT = Object.keys(ABT);
 
+/* Farben je Liste: [heller Modus, dunkler Modus] */
+const FARBEN = {
+  gruen: ['#1e7f4f', '#4cc38a', 'Grün'], blau: ['#2563c9', '#7aa9f7', 'Blau'], violett: ['#6d4fc4', '#ab95f0', 'Violett'],
+  beere: ['#b8326b', '#f088b2', 'Beere'], orange: ['#b4541c', '#f0a070', 'Orange'], petrol: ['#0f7480', '#5cc3cf', 'Petrol'],
+};
+const SYMBOLE = ['🛒', '🏠', '🥕', '🍝', '🍰', '🎉', '🔥', '🧴', '🐾', '🎁', '🧳', '💊'];
+/* Eine Liste hat eigene Waren, einen eigenen Laden und einen eigenen Einkaufsmodus */
+function neueListe(name, extra) {
+  return {id: uid(), name, ico: '🛒', farbe: 'gruen', ladenId: 'lidl', items: [], einkauf: null, t: Date.now(), ...extra};
+  // items: {id,name,key,kat,anz,menge,done,t,tDone} · einkauf: {start}
+}
+
 function neuerZustand() {
   return {
     laeden: [
       {id: 'lidl', name: 'Lidl', vorlage: 'lidl', order: [...LAUFWEG.lidl]},
       {id: 'kaufland', name: 'Kaufland', vorlage: 'kaufland', order: [...LAUFWEG.kaufland]},
     ],
-    ladenId: 'lidl',
-    items: [],          // {id,name,key,kat,anz,menge,done,t,tDone}
+    listen: [neueListe('Einkaufsliste')],
+    listeId: null,      // offene Liste
     preise: {},         // ladenId → key → {p, t}
     katEigen: {},       // key → kat (eigene Zuordnung, wird gemerkt)
     verlauf: {},        // key → {name, kat, n, t}
     tour: null,         // laufender Einkauf: {ladenId, ev:[{id,key,kat,t}]} – daraus lernt der Laufweg
-    einkauf: null,      // Einkaufsmodus: {start}
   };
 }
 function laden() {
-  try { const s = JSON.parse(localStorage.getItem(SPEICHER)); if (s && s.laeden) return pruefe(s); } catch (e) {}
-  return neuerZustand();
+  try { const s = JSON.parse(localStorage.getItem(SPEICHER)); if (s && s.laeden) {
+    if (!s.listen) localStorage.setItem(SPEICHER + '-vor-v4', JSON.stringify(s));   // Sicherheitskopie der alten Einzelliste
+    return pruefe(s);
+  } } catch (e) {}
+  return pruefe(neuerZustand());
 }
 function pruefe(s) {
+  if (!Array.isArray(s.listen) || !s.listen.length)   // bis v3 gab es nur eine Liste
+    s.listen = [neueListe('Einkaufsliste', {items: s.items || [], ladenId: s.ladenId || 'lidl', einkauf: s.einkauf || null})];
+  delete s.items; delete s.ladenId; delete s.einkauf;
   const n = neuerZustand();
   for (const k of Object.keys(n)) if (s[k] === undefined) s[k] = n[k];
   for (const l of s.laeden) {               // neue Abteilungen ergänzen
     l.order = l.order.filter(a => ABT[a]);
     for (const a of ALLE_ABT) if (!l.order.includes(a)) l.order.splice(Math.max(0, l.order.length - 1), 0, a);
   }
-  if (!s.laeden.find(l => l.id === s.ladenId)) s.ladenId = s.laeden[0].id;
+  for (const l of s.listen) {
+    if (!Array.isArray(l.items)) l.items = [];
+    if (!FARBEN[l.farbe]) l.farbe = 'gruen';
+    if (!s.laeden.find(x => x.id === l.ladenId)) l.ladenId = s.laeden[0].id;
+  }
+  if (!s.listen.find(l => l.id === s.listeId)) s.listeId = s.listen[0].id;
+  // S.items, S.ladenId und S.einkauf meinen immer die offene Liste (werden nicht doppelt gespeichert)
+  for (const k of ['items', 'ladenId', 'einkauf']) Object.defineProperty(s, k, {
+    get() { return s.listen.find(l => l.id === s.listeId)[k]; },
+    set(v) { s.listen.find(l => l.id === s.listeId)[k] = v; },
+  });
   return s;
 }
 let S = laden();
+const liste_ = () => S.listen.find(l => l.id === S.listeId);
 const speichern = () => localStorage.setItem(SPEICHER, JSON.stringify(S));
 const laden_ = () => S.laeden.find(l => l.id === S.ladenId);
 let wagenAuf = false;     // „Im Wagen“ im Einkaufsmodus aufgeklappt?
@@ -463,7 +597,8 @@ function umschalten(id) {
     const zusatz = restAlle && !restAbt ? ` · ${ABT[it.kat].name} erledigt` : '';
     toast(`${it.name} im Wagen${zusatz}`, () => { it.done = false; tourStreiche(it.id); speichern(); render(); });
     if (!restAlle) {
-      if (S.einkauf) setTimeout(() => fertigZeigen(), 750);
+      const lid = S.listeId;
+      if (S.einkauf) setTimeout(() => { if (S.listeId === lid && S.einkauf) fertigZeigen(); }, 750);
       else setTimeout(() => { const m = tourAbschliessen(); if (m) toast(m); }, 1800);
     }
   } else {
@@ -522,7 +657,10 @@ function zeileHTML(it, imWagen) {
 }
 
 function render(markiereId) {
-  const l = laden_();
+  const l = laden_(), li = liste_();
+  farbeSetzen(li.farbe);
+  $('#lName').textContent = li.name;
+  listenZeichnen();
   // Läden
   $('#laeden').innerHTML = S.laeden.map(x =>
     `<button class="laden ${x.id === S.ladenId ? 'an' : ''}" data-laden="${x.id}">${esc(x.name)}</button>`).join('')
@@ -534,10 +672,10 @@ function render(markiereId) {
   document.body.classList.toggle('einkauf', modus);
   if (!modus) document.body.classList.remove('eingabe-auf');
   $('#btnEinkauf').hidden = !modus && !offen.length;
-  $('#btnEinkauf').textContent = modus ? '✓ Fertig' : '🛒 Einkaufen';
+  $('#btnEinkauf').textContent = modus ? 'Fertig' : 'Einkaufen';
   let html = '';
   if (!S.items.length) {
-    html = `<div class="leer klein"><b>Die Liste ist leer</b>Tippe unten ein, sprich es ein oder stöbere in den Abteilungen – sortiert wird nach deinem Laufweg im ${esc(l.name)}.
+    html = `<div class="leer klein"><b>Die Liste ist leer</b>Tippe unten Waren ein, sprich sie ein oder lies einen Screenshot ein.<br><button class="knopf haupt" data-akt="bild">Screenshot einlesen</button>
       <div class="unterzeile">Stöbern nach Abteilungen</div></div>
       <div class="kacheln">${kachelnHTML(l)}</div>`;
   } else {
@@ -597,6 +735,7 @@ function chipsZeigen() {
   const text = ein.value.trim();
   const fokus = document.activeElement === ein;
   const box = $('#chips');
+  $('#form').classList.toggle('text', !!text);
   const aufListe = new Set(S.items.filter(i => !i.done).map(i => i.key));
   box.classList.toggle('flaeche', fokus || !!text);
   const gesehen = new Set(), gesehenName = new Set();
@@ -803,7 +942,7 @@ $('#laeden').addEventListener('click', e => {
 let offenesBlatt = null;
 function blattAuf(id) { blattZu(); $('#toast').classList.remove('auf'); offenesBlatt = $(id); offenesBlatt.classList.add('auf'); $('#schleier').classList.add('auf'); }
 function blattZu() { if (offenesBlatt) offenesBlatt.classList.remove('auf'); offenesBlatt = null; $('#schleier').classList.remove('auf'); }
-$('#schleier').addEventListener('click', () => { if (offenesBlatt && offenesBlatt.id === 'blattWeg') render(); blattZu(); });
+$('#schleier').addEventListener('click', () => { leisteZu(); if (offenesBlatt && offenesBlatt.id === 'blattWeg') render(); blattZu(); });
 
 /* Eintrag bearbeiten */
 let bearbeite = null, eAnz = 1;
@@ -817,6 +956,8 @@ function oeffneEintrag(id, preisFokus) {
   $('#eName').value = it.name;
   eAnz = it.anz || 1; $('#eAnz').textContent = String(eAnz).replace('.', ',');
   $('#eMenge').value = it.menge || '';
+  $('#eListeFeld').hidden = S.listen.length < 2;
+  $('#eListe').innerHTML = S.listen.map(x => `<option value="${x.id}" ${x.id === S.listeId ? 'selected' : ''}>${x.ico} ${esc(x.name)}</option>`).join('');
   $('#eAbt').innerHTML = l.order.map(a => `<option value="${a}" ${a === it.kat ? 'selected' : ''}>${ABT[a].ico} ${ABT[a].name}</option>`).join('');
   const eigen = S.preise[S.ladenId] && S.preise[S.ladenId][it.key];
   $('#ePreisLabel').textContent = `Preis bei ${l.name}` + (e && e.pack ? ` (je ${e.stk != null && it.anz ? 'Stück' : e.pack})` : ' (je Stück/Packung)');
@@ -845,7 +986,7 @@ $('#eSpeichern').addEventListener('click', () => {
   }
   it.kat = neueKat;
   // gleiche Ware überall auf der Liste mitziehen
-  for (const x of S.items) if (x.key === it.key) x.kat = neueKat;
+  for (const li of S.listen) for (const x of li.items) if (x.key === it.key) x.kat = neueKat;
   if (S.verlauf[it.key]) S.verlauf[it.key].kat = neueKat;
   it.menge = $('#eMenge').value.trim();
   it.anz = eAnz > 1 ? eAnz : (it.anz && it.anz === 1 ? 1 : null);
@@ -853,6 +994,12 @@ $('#eSpeichern').addEventListener('click', () => {
   S.preise[S.ladenId] = S.preise[S.ladenId] || {};
   if (roh === '') delete S.preise[S.ladenId][it.key];
   else if (!isNaN(parseFloat(roh))) S.preise[S.ladenId][it.key] = {p: Math.round(parseFloat(roh) * 100) / 100, t: Date.now()};
+  const ziel = S.listen.find(x => x.id === $('#eListe').value);
+  if (ziel && ziel.id !== S.listeId) {
+    tourStreiche(it.id);
+    S.items = S.items.filter(x => x !== it); ziel.items.push(it);
+    speichern(); blattZu(); render(); toast(`${it.name} steht jetzt auf „${ziel.name}“`); return;
+  }
   speichern(); blattZu(); render(it.id);
 });
 $('#eLoeschen').addEventListener('click', () => {
@@ -881,6 +1028,8 @@ $('#blattMenue').addEventListener('click', e => { const b = e.target.closest('[d
 function aktion(a) {
   if (a === 'laufweg') { wegOeffnen(); return; }
   if (a === 'waren') { warenOeffnen({art: 'start'}); return; }
+  if (a === 'bild') { blattZu(); bildWaehlen(false); return; }
+  if (a === 'hakenweg') { blattZu(); hakenZurueck(); return; }
   if (a === 'teilen') { teilen(); return; }
   if (a === 'wagenklapp') { wagenAuf = !wagenAuf; render(); return; }
   if (a === 'wagenleeren') {
@@ -916,7 +1065,8 @@ function aktion(a) {
 }
 $('#dateiEin').addEventListener('change', async e => {
   const f = e.target.files[0]; if (!f) return;
-  try { const s = JSON.parse(await f.text()); if (!s.laeden) throw 0; S = pruefe(s); speichern(); blattZu(); render(); toast('Sicherung eingespielt'); }
+  try { const s = JSON.parse(await f.text()); if (!s.laeden) throw 0; const alt = S; S = pruefe(s); speichern(); blattZu(); render();
+    toast(`Sicherung eingespielt: ${S.listen.length} ${S.listen.length === 1 ? 'Liste' : 'Listen'}`, () => { S = alt; speichern(); render(); }); }
   catch (_) { toast('Diese Datei ist keine Laufzettel-Sicherung'); }
   e.target.value = '';
 });
@@ -924,7 +1074,7 @@ $('#dateiEin').addEventListener('change', async e => {
 async function teilen() {
   const l = laden_();
   const offen = S.items.filter(i => !i.done);
-  let t = `Einkauf ${l.name}\n`;
+  let t = `${liste_().name} (${l.name})\n`;
   for (const a of l.order) {
     const g = offen.filter(i => i.kat === a); if (!g.length) continue;
     t += `\n${ABT[a].ico} ${ABT[a].name}\n` + g.map(i => `– ${i.anz && i.anz !== 1 ? i.anz + '× ' : i.menge ? i.menge + ' ' : ''}${i.name}`).join('\n') + '\n';
@@ -1015,7 +1165,7 @@ $('#wegFertig').addEventListener('click', () => { blattZu(); render(); });
 $('#wegLadenWeg').addEventListener('click', () => {
   const l = laden_();
   if (S.laeden.length < 2 || !confirm(`${l.name} mit Laufweg und gemerkten Preisen löschen?`)) return;
-  S.laeden = S.laeden.filter(x => x !== l); delete S.preise[l.id]; S.ladenId = S.laeden[0].id;
+  S.laeden = S.laeden.filter(x => x !== l); delete S.preise[l.id]; for (const li of S.listen) if (li.ladenId === l.id) li.ladenId = S.laeden[0].id;
   speichern(); blattZu(); render();
 });
 
@@ -1031,7 +1181,7 @@ $('#btnMic').addEventListener('click', () => {
   let text = '', fehler = '';
   erkenner = r;
   $('#form').classList.add('hoert');
-  ein.value = ''; ein.placeholder = 'Ich höre zu … z. B. „Milch, zwei Gurken und Klopapier“';
+  ein.value = ''; $('#form').classList.remove('text'); ein.placeholder = 'Ich höre zu … z. B. „Milch, zwei Gurken und Klopapier“';
   $('#chips').innerHTML = ''; $('#zuordnung').textContent = '';
   vibriere(15);
   r.onresult = e => { text = [...e.results].map(x => x[0].transcript).join(' '); ein.value = text; };
@@ -1056,6 +1206,9 @@ $('#btnMic').addEventListener('click', () => {
 function sprachEintrag(text) {
   const teile = zerlegeSprache(text);
   if (!teile.length) { toast('Ich habe nichts verstanden – noch einmal?'); return; }
+  mehrereEintragen(teile);
+}
+function mehrereEintragen(teile) {
   const vorher = JSON.stringify(S.items);
   const namen = [];
   for (const t of teile) { const it = hinzufuegen(t, true); if (it && !namen.includes(it.name)) namen.push(it.name); }
@@ -1116,6 +1269,175 @@ document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible') { wachHalten(); tourPruefen(); }
 });
 
+$('#fBehalten').addEventListener('click', () => {
+  const vorher = JSON.stringify(S.items);
+  const m = tourAbschliessen();
+  S.items.forEach(i => { i.done = false; delete i.tDone; });
+  blattZu(); einkaufBeenden();
+  toast(m || 'Einkauf abgeschlossen, die Liste ist wieder bereit', () => { S.items = JSON.parse(vorher); speichern(); render(); });
+});
+function hakenZurueck() {
+  if (!S.items.some(i => i.done)) { toast('Nichts abgehakt'); return; }
+  const vorher = JSON.stringify(S.items);
+  S.tour = null;
+  S.items.forEach(i => { i.done = false; delete i.tDone; }); speichern(); render();
+  toast('Alle Haken zurückgesetzt', () => { S.items = JSON.parse(vorher); speichern(); render(); });
+}
+
+/* ================= Mehrere Listen ================= */
+function farbeSetzen(f) {
+  const [h, d] = FARBEN[f], st = document.documentElement.style;
+  st.setProperty('--akzent-h', h); st.setProperty('--akzent-d', d);
+  document.querySelector('meta[name=theme-color]').content = h;
+}
+function listenZeichnen() {
+  $('#listenListe').innerHTML = S.listen.map(l => {
+    const offen = l.items.filter(i => !i.done).length;
+    const stand = !l.items.length ? 'leer' : offen ? `${offen} offen` : 'alles im Wagen';
+    const an = l.id === S.listeId;
+    return `<div class="lz ${an ? 'an' : ''}" style="--f:${FARBEN[l.farbe][0]}"><button class="wahl" data-liste="${l.id}" ${an ? 'aria-current="true"' : ''}><span class="bild">${l.ico}</span><span class="t"><span class="n">${esc(l.name)}</span><span class="u">${stand} · ${esc(S.laeden.find(x => x.id === l.ladenId).name)}</span></span></button>
+      <button class="rund" data-listenmenue="${l.id}" aria-label="${esc(l.name)} bearbeiten"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button></div>`;
+  }).join('');
+}
+const leisteAuf = () => { ein.blur(); blattZu(); $('#toast').classList.remove('auf'); $('#leiste').classList.add('auf'); $('#schleier').classList.add('auf'); };
+const leisteZu = () => { $('#leiste').classList.remove('auf'); if (!offenesBlatt) $('#schleier').classList.remove('auf'); };
+function toastWeg() { toastRueck = null; $('#toast').classList.remove('auf'); }   // „Rückgängig“ gilt nur für die offene Liste
+function listeOeffnen(id) {
+  if (id !== S.listeId) {
+    toastWeg(); S.listeId = id; wagenAuf = false; ein.value = '';
+    speichern(); render(); window.scrollTo({top: 0});
+    if (S.einkauf) wachHalten(); else wachFrei();
+  }
+  leisteZu();
+}
+$('#btnListen').addEventListener('click', leisteAuf);
+$('#listenListe').addEventListener('click', e => {
+  const m = e.target.closest('[data-listenmenue]'); if (m) { listeBearbeiten(m.dataset.listenmenue); return; }
+  const w = e.target.closest('[data-liste]'); if (w) listeOeffnen(w.dataset.liste);
+});
+/* Leiste nach links wegwischen */
+let lx = null;
+$('#leiste').addEventListener('touchstart', e => { lx = e.touches[0].clientX; }, {passive: true});
+$('#leiste').addEventListener('touchend', e => { if (lx !== null && e.changedTouches[0].clientX - lx < -70) leisteZu(); lx = null; });
+$('#btnTitel').addEventListener('click', () => listeBearbeiten(S.listeId));
+$('#btnNeueListe').addEventListener('click', () => listeBearbeiten(null));
+$('#btnNeuBild').addEventListener('click', () => { leisteZu(); bildWaehlen(true); });
+
+let liId = null, liIco = '', liFarbe = '';
+const freieFarbe = () => Object.keys(FARBEN).find(f => !S.listen.some(l => l.farbe === f)) || Object.keys(FARBEN)[S.listen.length % 6];
+const datumsName = () => 'Einkauf ' + new Date().toLocaleDateString('de-DE', {day: 'numeric', month: 'numeric'});
+function listeBearbeiten(id) {
+  const l = id && S.listen.find(x => x.id === id);
+  liId = l ? id : null;
+  liIco = l ? l.ico : '🛒'; liFarbe = l ? l.farbe : freieFarbe();
+  $('#liTitel').textContent = l ? 'Liste bearbeiten' : 'Neue Liste';
+  $('#liName').value = l ? l.name : ''; $('#liName').placeholder = l ? l.name : datumsName();
+  $('#liLaden').innerHTML = S.laeden.map(x => `<option value="${x.id}" ${x.id === (l || liste_()).ladenId ? 'selected' : ''}>${esc(x.name)}</option>`).join('');
+  $('#liLoeschen').hidden = $('#liKopie').hidden = !l;
+  $('#liSpeichern').textContent = l ? 'Speichern' : 'Liste anlegen';
+  liWahl();
+  leisteZu(); blattAuf('#blattListe');
+  if (!l) $('#liName').focus({preventScroll: true});
+}
+function liWahl() {
+  $('#liIco').innerHTML = SYMBOLE.map(s => `<button type="button" data-w="${s}" aria-pressed="${s === liIco}">${s}</button>`).join('');
+  $('#liFarbe').innerHTML = Object.entries(FARBEN).map(([k, f]) => `<button type="button" data-w="${k}" style="--f:${f[0]}" aria-label="${f[2]}" aria-pressed="${k === liFarbe}"></button>`).join('');
+}
+$('#liIco').addEventListener('click', e => { const b = e.target.closest('[data-w]'); if (b) { liIco = b.dataset.w; liWahl(); } });
+$('#liFarbe').addEventListener('click', e => { const b = e.target.closest('[data-w]'); if (b) { liFarbe = b.dataset.w; liWahl(); } });
+$('#liName').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('#liSpeichern').click(); } });
+$('#liSpeichern').addEventListener('click', () => {
+  const werte = {name: $('#liName').value.trim() || $('#liName').placeholder, ladenId: $('#liLaden').value, ico: liIco, farbe: liFarbe};
+  $('#liName').blur(); blattZu();
+  if (liId) { Object.assign(S.listen.find(l => l.id === liId), werte); speichern(); render(); return; }
+  const l = neueListe(werte.name, werte); S.listen.unshift(l); listeOeffnen(l.id);
+});
+$('#liKopie').addEventListener('click', () => {
+  const alt = S.listen.find(l => l.id === liId);
+  const l = neueListe((alt.name + ' (Kopie)').slice(0, 40), {ico: alt.ico, farbe: freieFarbe(), ladenId: alt.ladenId,
+    items: alt.items.map(i => ({...i, id: uid(), done: false, tDone: undefined}))});
+  S.listen.splice(S.listen.indexOf(alt), 0, l);
+  blattZu(); listeOeffnen(l.id); toast(`„${alt.name}“ kopiert, alle Haken sind weg`);
+});
+$('#liLoeschen').addEventListener('click', () => {
+  const l = S.listen.find(x => x.id === liId), pos = S.listen.indexOf(l), war = S.listeId;
+  let ersatz = null;
+  S.listen.splice(pos, 1);
+  if (!S.listen.length) S.listen.push(ersatz = neueListe('Einkaufsliste', {ladenId: l.ladenId}));
+  if (war === l.id) S.listeId = S.listen[Math.min(pos, S.listen.length - 1)].id;
+  speichern(); blattZu(); render(); if (!S.einkauf) wachFrei();
+  toast(`Liste „${l.name}“ gelöscht`, () => {
+    if (ersatz && !ersatz.items.length) S.listen = S.listen.filter(x => x !== ersatz);
+    S.listen.splice(pos, 0, l); S.listeId = war; speichern(); render();
+  });
+});
+
+/* ================= Screenshot einlesen ================= */
+let bLauf = 0, bNeueListe = false, bWaren = [];
+function bildWaehlen(neu) { bNeueListe = neu; $('#bildEin').click(); }
+$('#btnBild').addEventListener('click', () => bildWaehlen(false));
+$('#bildEin').addEventListener('change', e => { const f = [...e.target.files]; e.target.value = ''; if (f.length) bilderEinlesen(f); });
+document.addEventListener('paste', e => {          // am Rechner: Screenshot mit Strg+V einfügen
+  const f = [...(e.clipboardData ? e.clipboardData.files : [])].filter(x => x.type.startsWith('image/'));
+  if (f.length) { e.preventDefault(); bNeueListe = false; bilderEinlesen(f); }
+});
+async function bilderEinlesen(dateien) {
+  leisteZu(); blattAuf('#blattBild');
+  const lauf = ++bLauf, weg = () => lauf !== bLauf || !offenesBlatt || offenesBlatt.id !== 'blattBild';
+  bWaren = [];
+  $('#bVorschau').querySelectorAll('img').forEach(i => URL.revokeObjectURL(i.src));
+  $('#bVorschau').innerHTML = '';
+  for (const d of dateien) { const i = new Image(); i.alt = 'Ausgewähltes Bild'; i.src = URL.createObjectURL(d); $('#bVorschau').append(i); }
+  $('#bTitel').textContent = 'Bild wird gelesen'; $('#bListe').innerHTML = '';
+  $('#bBalkenBox').hidden = false; $('#bFuss').hidden = true;
+  let zeilen;
+  try {
+    zeilen = await bilderLesen(dateien, (p, t) => { if (!weg()) { $('#bBalken').style.width = Math.max(4, Math.round(p * 100)) + '%'; $('#bStatus').textContent = t; } }, weg);
+  } catch (err) {
+    if (weg()) return;
+    $('#bBalkenBox').hidden = true; $('#bTitel').textContent = 'Das hat nicht geklappt';
+    $('#bStatus').textContent = window.Tesseract && navigator.onLine ? 'Das Bild ließ sich nicht lesen. Versuche es mit einem anderen Screenshot.' : 'Beim ersten Mal muss die Texterkennung aus dem Internet geladen werden. Prüfe die Verbindung und versuche es noch einmal.';
+    return;
+  }
+  if (weg()) return;
+  $('#bBalkenBox').hidden = true;
+  bWaren = warenAusZeilen(zeilen).map(w => ({text: w.text, sicher: w.sicher, an: w.sicher})).sort((a, b) => b.sicher - a.sicher);
+  $('#bTitel').textContent = bWaren.length ? 'Stimmt das so?' : 'Keine Waren gefunden';
+  $('#bStatus').textContent = bWaren.length ? 'Tippe auf einen Namen, um ihn zu ändern. Was kein Häkchen hat, wird nicht übernommen.' : 'Am besten klappt es mit einem scharfen Screenshot von getippter Schrift. Handschrift wird meist nicht erkannt.';
+  $('#bFuss').hidden = !bWaren.length;
+  bZeichnen();
+}
+const bAbt = t => ABT[zuordnen(zerlege(t || '?').name).kat].ico;
+function bZeichnen() {
+  let html = '', getrennt = false;
+  bWaren.forEach((w, i) => {
+    if (!w.sicher && !getrennt) { getrennt = true; html += '<li class="trenn">Kenne ich nicht. Soll davon etwas mit?</li>'; }
+    html += `<li class="${w.an ? '' : 'aus'}" data-i="${i}"><input type="checkbox" ${w.an ? 'checked' : ''} aria-label="übernehmen"><input type="text" value="${esc(w.text)}" aria-label="Ware"><span class="ico">${bAbt(w.text)}</span></li>`;
+  });
+  $('#bListe').innerHTML = html; bFussZeichnen();
+}
+function bFussZeichnen() {
+  const n = bWaren.filter(w => w.an && w.text.trim()).length;
+  $('#bHier').textContent = `Auf „${liste_().name}“`;
+  $('#bHier').setAttribute('aria-pressed', !bNeueListe); $('#bNeu').setAttribute('aria-pressed', bNeueListe);
+  $('#bNehmen').textContent = n === 1 ? '1 Ware übernehmen' : `${n} Waren übernehmen`; $('#bNehmen').disabled = !n;
+}
+$('#bListe').addEventListener('input', e => {
+  const li = e.target.closest('li[data-i]'); if (!li) return;
+  const w = bWaren[li.dataset.i];
+  if (e.target.type === 'checkbox') w.an = e.target.checked;
+  else { w.text = e.target.value; w.an = !!w.text.trim(); li.querySelector('[type=checkbox]').checked = w.an; li.querySelector('.ico').textContent = bAbt(w.text); }
+  li.classList.toggle('aus', !w.an); bFussZeichnen();
+});
+$('#bHier').addEventListener('click', () => { bNeueListe = false; bFussZeichnen(); });
+$('#bNeu').addEventListener('click', () => { bNeueListe = true; bFussZeichnen(); });
+$('#bNehmen').addEventListener('click', () => {
+  const texte = bWaren.filter(w => w.an && w.text.trim()).map(w => w.text.trim());
+  blattZu();
+  if (bNeueListe) { const l = neueListe(datumsName(), {farbe: freieFarbe(), ladenId: S.ladenId}); S.listen.unshift(l); listeOeffnen(l.id); }
+  mehrereEintragen(texte);
+});
+
 /* Toast mit Rückgängig */
 let toastTimer = null, toastRueck = null;
 function toast(text, rueck) {
@@ -1134,9 +1456,14 @@ new ResizeObserver(kopfHoehe).observe($('#kopf'));
 const fuss = document.querySelector('footer');
 new ResizeObserver(() => document.documentElement.style.setProperty('--fuss', fuss.offsetHeight + 'px')).observe(fuss);
 
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { leisteZu(); blattZu(); } });
+
+speichern();
 render();
 tourPruefen();
 wachHalten();
+/* Browser bitten, die Listen dauerhaft zu behalten (nicht bei Speichermangel wegzuräumen) */
+if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => {});
 window.__lz = {S: () => S, hinzufuegen, zerlege, preisVon, sprachEintrag, umschalten, tourAbschliessen, speichern, render};
 </script>
